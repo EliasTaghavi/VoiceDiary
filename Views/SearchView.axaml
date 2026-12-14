@@ -1,79 +1,78 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:VoiceDiary.ViewModels"
-             xmlns:models="using:VoiceDiary.Models"
-             x:Class="VoiceDiary.Views.SearchView"
-             x:DataType="vm:SearchViewModel">
-
-    <ScrollViewer Margin="16">
-        <StackPanel Spacing="10">
-
-            <Grid ColumnDefinitions="*,Auto">
-                <TextBox x:Name="QueryBox"
-                         Grid.Column="0"
-                         Text="{Binding Query}"
-                         PlaceholderText="در خاطراتت دنبال چی می‌گردی؟ (مثلاً: آخرین بار کی با علی بیرون رفتم؟)" />
-                <Button Grid.Column="1"
-                        Content="🔍"
-                        Margin="8,0,0,0"
-                        ToolTip.Tip="جستجو"
-                        Command="{Binding SearchCommand}" />
-            </Grid>
-
-            <CheckBox Content="پاسخ خلاصه با هوش مصنوعی" IsChecked="{Binding IsAnswerEnabled}" />
-
-            <TextBlock Text="{Binding StatusText}"
-                       FontSize="11"
-                       Foreground="Gray"
-                       TextWrapping="Wrap"
-                       IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-
-            <Border Background="#332F7BF5"
-                    CornerRadius="8"
-                    Padding="14,10"
-                    IsVisible="{Binding AnswerText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                <SelectableTextBlock Text="{Binding AnswerText}" TextWrapping="Wrap" />
-            </Border>
-
-            <ItemsControl x:Name="ResultsList" ItemsSource="{Binding Results}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="models:DiaryEntry">
-                        <Border Background="#22808080"
-                                CornerRadius="8"
-                                Padding="14,10"
-                                Margin="0,0,0,8">
-                            <Grid ColumnDefinitions="*,Auto">
-
-                                <TextBlock Grid.Column="0"
-                                           Text="{Binding DisplayDate}"
-                                           VerticalAlignment="Center"
-                                           FontSize="14" />
-
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                    <Button Content="🎵"
-                                            IsEnabled="{Binding HasWav}"
-                                            ToolTip.Tip="فایل صوتی خام"
-                                            Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).OpenFileCommand}"
-                                            CommandParameter="{Binding WavPath}" />
-                                    <Button Content="📝"
-                                            IsEnabled="{Binding HasTxt}"
-                                            ToolTip.Tip="متن خام Whisper"
-                                            Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).OpenFileCommand}"
-                                            CommandParameter="{Binding TxtPath}" />
-                                    <Button Content="📄"
-                                            IsEnabled="{Binding HasMd}"
-                                            ToolTip.Tip="یادداشت نهایی فرمت‌شده"
-                                            Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).OpenFileCommand}"
-                                            CommandParameter="{Binding MdPath}" />
-                                </StackPanel>
-
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:vm="using:VoiceDiary.ViewModels" xmlns:s="using:VoiceDiary.Services"
+ x:Class="VoiceDiary.Views.SearchView" x:DataType="vm:SearchViewModel">
+ <ScrollViewer>
+  <StackPanel Margin="28,22" Spacing="16">
+   <TextBlock Text="جستجوی هوشمند" HorizontalAlignment="Right" FontSize="30" FontWeight="Bold"/>
+   <Border BorderBrush="#0969ED" BorderThickness="1.5" CornerRadius="13" Padding="8">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+     <Button Command="{Binding SearchCommand}" Background="#0969ED" Foreground="White" CornerRadius="9" Padding="12,10" AutomationProperties.Name="جستجو">
+      <Path Stroke="White" StrokeThickness="2" Data="M19 9 H1 M9 1 L1 9 L9 17"/>
+     </Button>
+     <TextBox Grid.Column="1" Name="QueryBox" Text="{Binding Query}" BorderThickness="0" Background="Transparent"
+       FontSize="17" VerticalContentAlignment="Center" FlowDirection="RightToLeft" PlaceholderText="آخرین بار کی با علی رفتم کافه؟"/>
+     <Path Grid.Column="2" Margin="8,0" Stroke="{Binding $parent[UserControl].Foreground}" StrokeThickness="2" VerticalAlignment="Center"
+       Data="M17 9 A8 8 0 1 1 1 9 A8 8 0 1 1 17 9 M15 15 L22 22"/>
+    </Grid>
+   </Border>
+   <ToggleSwitch HorizontalAlignment="Right" FlowDirection="RightToLeft" IsChecked="{Binding IsAnswerEnabled, Mode=TwoWay}"
+     OnContent="پاسخ با هوش مصنوعی" OffContent="پاسخ با هوش مصنوعی"/>
+   <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding IsBusy}"/>
+   <TextBlock Text="{Binding StatusText}" TextAlignment="Right" TextWrapping="Wrap" Opacity="0.8"
+      IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+   <Border CornerRadius="16" BorderThickness="1" BorderBrush="#806383FC" Padding="20"
+       IsVisible="{Binding AnswerText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+    <Border.Background>
+     <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#2066B3FF" Offset="0"/><GradientStop Color="#26977AFB" Offset="1"/>
+     </LinearGradientBrush>
+    </Border.Background>
+    <StackPanel Spacing="12">
+     <Grid>
+      <Button Click="CopyAnswer" ToolTip.Tip="کپی پاسخ" AutomationProperties.Name="کپی پاسخ" Background="Transparent">
+       <Path Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6" Data="M2 6 H15 V20 H2 Z M6 4 V1 H20 V16 H17"/>
+      </Button>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+       <TextBlock Text="پاسخ کوتاه" FontSize="21" FontWeight="Bold"/>
+       <Path VerticalAlignment="Center" Stroke="#0969ED" StrokeThickness="2" Data="M12 1 Q14 10 23 12 Q14 14 12 23 Q10 14 1 12 Q10 10 12 1 Z"/>
+      </StackPanel>
+     </Grid>
+     <SelectableTextBlock Text="{Binding AnswerText}" TextWrapping="Wrap" FlowDirection="RightToLeft" FontSize="17"/>
+     <TextBlock Text="خاطرات ارسال‌شده به مدل محلی" FontSize="12" Opacity=".72" HorizontalAlignment="Right"/>
+     <ItemsControl ItemsSource="{Binding Sources}" FlowDirection="RightToLeft">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate><DataTemplate x:DataType="s:SearchResult">
+       <Button Click="Details" Content="{Binding Card.Title}" ToolTip.Tip="{Binding Card.Date}" Margin="4" CornerRadius="8"/>
+      </DataTemplate></ItemsControl.ItemTemplate>
+     </ItemsControl>
+    </StackPanel>
+   </Border>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" IsVisible="{Binding HasResults}">
+    <Border CornerRadius="12" Background="#306399FF" Padding="14,2"><TextBlock Text="{Binding Results.Count}" FontWeight="Bold"/></Border>
+    <TextBlock Text="خاطرات مرتبط" FontWeight="Bold" FontSize="20"/>
+   </StackPanel>
+   <ItemsControl ItemsSource="{Binding Results}">
+    <ItemsControl.ItemTemplate>
+     <DataTemplate x:DataType="s:SearchResult">
+      <Border CornerRadius="15" BorderThickness="1" BorderBrush="#50839AC0" Padding="12,14" Margin="0,0,0,12" BoxShadow="0 2 6 0 #10003890">
+       <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Background="Transparent" Click="Details" VerticalAlignment="Center" AutomationProperties.Name="جزئیات خاطره">
+         <Path Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2" Data="M9 1 L1 9 L9 17"/>
+        </Button>
+        <StackPanel Grid.Column="1" Spacing="4" Margin="12,0" FlowDirection="RightToLeft" Cursor="Hand" PointerPressed="ReadResult">
+         <TextBlock Text="{Binding Card.Title}" FontWeight="Bold" FontSize="18" TextTrimming="CharacterEllipsis"/>
+         <TextBlock Text="{Binding Card.Date}" Opacity=".7" FontSize="13"/>
+         <TextBlock Loaded="Highlight" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
-    </ScrollViewer>
-
+        <Button Grid.Column="2" Click="Play" Width="40" Height="40" Padding="0" CornerRadius="20" VerticalAlignment="Center"
+          BorderBrush="#0969ED" BorderThickness="2" Background="Transparent" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="پخش یا توقف">
+         <PathIcon Width="15" Height="16" Foreground="#0969ED" Data="M1 0 L16 9 L1 18 Z"/>
+        </Button>
+       </Grid>
+      </Border>
+     </DataTemplate>
+    </ItemsControl.ItemTemplate>
+   </ItemsControl>
+  </StackPanel>
+ </ScrollViewer>
 </UserControl>

@@ -20,7 +20,14 @@ public partial class SearchViewModel : ViewModelBase
     private CancellationTokenSource? _searchCts;
     private bool _isSyncing;
 
-    public ObservableCollection<DiaryEntry> Results { get; } = new();
+    public ObservableCollection<SearchResult> Results { get; } = new();
+
+    public bool HasResults => Results.Count > 0;
+    public ObservableCollection<SearchResult> Sources { get; } = new();
+    partial void OnIsAnswerEnabledChanged(bool value)
+    {
+        if (!value) { AnswerText = ""; Sources.Clear(); }
+    }
 
     [ObservableProperty] private string _query = "";
     [ObservableProperty] private bool _isAnswerEnabled = true;
@@ -32,12 +39,14 @@ public partial class SearchViewModel : ViewModelBase
     {
         _searchCts?.Cancel();
         Results.Clear();
+        Sources.Clear();
         AnswerText = StatusText = "";
         IsBusy = false;
     }
 
     public SearchViewModel(DiaryIndexService index, OllamaService ollama)
     {
+        Results.CollectionChanged += (_,_) => OnPropertyChanged(nameof(HasResults));
         _index = index;
         _answers = new DiaryAnswerService(ollama);
     }
@@ -59,9 +68,10 @@ public partial class SearchViewModel : ViewModelBase
             }
 
             var progress = new Progress<(int Done, int Total)>(
-                p => StatusText = $"در حال آماده‌سازی جستجو... ({p.Done} از {p.Total})");
+                p => { if (!IsBusy && Results.Count == 0) StatusText = $"در حال آماده‌سازی جستجو... ({p.Done} از {p.Total})"; });
 
             var ok = await _index.SyncAsync(entries, progress);
+            if (IsBusy || Results.Count > 0) return;
             StatusText = ok
                 ? $"آماده جستجو ({entries.Count} خاطره)"
                 : $"آماده‌سازی جستجو ناموفق بود:\n{_index.LastError}";
@@ -89,46 +99,35 @@ public partial class SearchViewModel : ViewModelBase
         IsBusy = true;
         AnswerText = "";
         Results.Clear();
+        Sources.Clear();
         StatusText = "در حال جستجو...";
 
         try
         {
-            var hidden = await TimelineStore.Shared.HiddenAsync();
-            var matches = await _index.SearchAsync(query, 10 + hidden.Count, ct);
-
+            var period = SearchPeriod.Parse(query,DateTime.Today);
+            var matches = period.Topic.Length == 0 ? new System.Collections.Generic.List<SearchHit>()
+                : await _index.SearchAsync(period.Topic, 60, ct);
+            var results = await TimelineStore.Shared.FindAsync(period,matches,ct);
             ct.ThrowIfCancellationRequested();
-            var byKey = _archive.LoadEntries().ToDictionary(DiaryIndexService.KeyOf);
-            var hits = matches.Where(h => !hidden.Contains(h.Key) && byKey.ContainsKey(h.Key)).Take(10).ToList();
-            foreach (var hit in hits)
-                if (byKey.TryGetValue(hit.Key, out var entry))
-                    Results.Add(entry);
-
-            StatusText = Results.Count == 0 ? "نتیجه‌ای پیدا نشد." : $"{Results.Count} نتیجه";
-            if (!string.IsNullOrEmpty(_index.LastError))
-                StatusText += $"\n{_index.LastError}";
-
-            if (IsAnswerEnabled && hits.Count > 0)
-            {
-                AnswerText = "در حال تهیه پاسخ...";
-                var answer = await _answers.AnswerAsync(query, hits, ct);
-                AnswerText = answer ?? $"تهیه پاسخ ناموفق بود.\n{_answers.LastError}";
-            }
+            foreach (var result in results) Results.Add(result);
+            StatusText = results.Count == 0 ? "نتیجه‌ای پیدا نشد." : "";
+            if (!IsAnswerEnabled || results.Count == 0) return;
+            var sources = results.Where(r=>!string.IsNullOrWhiteSpace(r.Hit.Content)).Take(period.Latest ? 1 : 5).ToList();
+            if (sources.Count == 0) return;
+            StatusText = "در حال تهیه پاسخ…";
+            var answer = await _answers.AnswerAsync(query,sources.Select(r=>r.Hit).ToList(),ct);
+            ct.ThrowIfCancellationRequested();
+            StatusText = "";
+            if (!IsAnswerEnabled) return;
+            if (string.IsNullOrWhiteSpace(answer)) { StatusText = "پاسخ مدل محلی در دسترس نیست."; return; }
+            AnswerText = answer;
+            foreach (var source in sources) Sources.Add(source);
         }
-        catch (OperationCanceledException)
-        {
-            // جستجوی جدیدتری جایگزین این جستجو شده است
-        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { if (!ct.IsCancellationRequested) StatusText = ex.Message; }
         finally
         {
             if (!ct.IsCancellationRequested) IsBusy = false;
         }
-    }
-
-    [RelayCommand]
-    private void OpenFile(string? path)
-    {
-        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
-
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     }
 }
