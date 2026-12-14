@@ -51,7 +51,7 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <TextBlock Grid.Row="4" Name="AiStatus" FontSize="12" HorizontalAlignment="Center" Margin="0,20,0,0"/>
+                <TextBlock Grid.Row="4" Text="{Binding SetupViewModel.Sidebar}" FontSize="12" HorizontalAlignment="Center" Margin="0,20,0,0"/>
             </Grid>
             <Border.Styles>
                 <Style Selector="Button">

@@ -22,7 +22,7 @@ public partial class MainWindow
     private Process? _player;
     private Button? _playing;
 
-    private async void StartDashboard(object? sender, EventArgs e)
+    private void StartDashboard(object? sender, EventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;
         var weather = vm.SettingsViewModel.Weather;
@@ -70,8 +70,7 @@ public partial class MainWindow
             }
         };
         RefreshHome();
-        AiStatus.Text = await new OllamaService().IsModelInstalledAsync(AppSettings.OllamaModelName)
-            ? "🟢 مدل زبانی آماده است" : "مدل زبانی در دسترس نیست";
+
     }
 
     private static double IdleHeight(int i)

@@ -1,115 +1,140 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:VoiceDiary.ViewModels"
-             x:Class="VoiceDiary.Views.SetupView"
-             x:DataType="vm:SetupViewModel">
-
-    <ScrollViewer Margin="16">
-        <StackPanel Spacing="20">
-
-            <!-- ۱) Homebrew -->
-            <Border Background="#44FFC107" CornerRadius="8" Padding="14" IsVisible="{Binding !IsHomebrewInstalled}">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="۱) Homebrew (ابزار نصب پیش‌نیازها)" FontWeight="Bold" />
-                    <TextBlock TextWrapping="Wrap" FontSize="12"
-                                Text="این یک‌بار لازمه و ممکنه رمز عبور مک رو بخواد. دکمه زیر رو بزن، Terminal باز می‌شه، منتظر بمون تا تمام بشه — برنامه خودش بعد از تمام‌شدن ادامه می‌ده." />
-                    <Button Content="باز کردن Terminal و نصب Homebrew" Command="{Binding OpenHomebrewInstallCommand}" />
-                    <TextBlock Text="در حال بررسی نصب شدن..." IsVisible="{Binding IsCheckingHomebrew}"
-                                FontSize="12" Foreground="Gray" />
-                </StackPanel>
-            </Border>
-
-            <!-- ۲) ffmpeg -->
-            <Border Background="#22808080" CornerRadius="8" Padding="14" IsVisible="{Binding IsHomebrewInstalled}">
-                <StackPanel Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="۲) ffmpeg (برای ضبط صدا)" FontWeight="Bold" />
-                        <TextBlock Text="✅" IsVisible="{Binding IsFfmpegInstalled}" />
-                    </StackPanel>
-                    <Button Content="نصب ffmpeg"
-                            Command="{Binding InstallFfmpegCommand}"
-                            IsVisible="{Binding !IsFfmpegInstalled}"
-                            IsEnabled="{Binding !IsInstallingFfmpeg}" />
-                    <TextBox Text="{Binding FfmpegLog}" IsReadOnly="True" AcceptsReturn="True"
-                              FontFamily="Menlo,Consolas,monospace" FontSize="11" Height="80"
-                              IsVisible="{Binding IsInstallingFfmpeg}" />
-                </StackPanel>
-            </Border>
-
-            <!-- ۳) Whisper -->
-            <Border Background="#22808080" CornerRadius="8" Padding="14" IsVisible="{Binding IsHomebrewInstalled}">
-                <StackPanel Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="۳) Whisper (تبدیل صدا به متن)" FontWeight="Bold" />
-                        <TextBlock Text="✅" IsVisible="{Binding IsWhisperReady}" />
-                    </StackPanel>
-                    <TextBlock Text="مدل مورد نظر رو انتخاب کن:" FontSize="12" />
-                    <ComboBox ItemsSource="{Binding WhisperModels}"
-                              SelectedItem="{Binding SelectedWhisperModel}"
-                              IsEnabled="{Binding !IsWhisperReady}"
-                              HorizontalAlignment="Stretch">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel>
-                                    <TextBlock Text="{Binding DisplayName}" />
-                                    <TextBlock Text="{Binding SizeLabel}" FontSize="10" Foreground="Gray" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                    <Button Content="نصب Whisper و دانلود مدل"
-                            Command="{Binding InstallWhisperCommand}"
-                            IsVisible="{Binding !IsWhisperReady}"
-                            IsEnabled="{Binding !IsInstallingWhisper}" />
-                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding WhisperDownloadPercent}"
-                                  IsVisible="{Binding IsInstallingWhisper}" />
-                    <TextBox Text="{Binding WhisperLog}" IsReadOnly="True" AcceptsReturn="True"
-                              FontFamily="Menlo,Consolas,monospace" FontSize="11" Height="80"
-                              IsVisible="{Binding IsInstallingWhisper}" />
-                </StackPanel>
-            </Border>
-
-            <!-- ۴) Ollama -->
-            <Border Background="#22808080" CornerRadius="8" Padding="14" IsVisible="{Binding IsHomebrewInstalled}">
-                <StackPanel Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="۴) Ollama (مدل زبانی برای فرمت‌دهی)" FontWeight="Bold" />
-                        <TextBlock Text="✅" IsVisible="{Binding IsOllamaReady}" />
-                    </StackPanel>
-                    <TextBox Text="{Binding OllamaModelInput}" PlaceholderText="gemma4:e4b-it-qat"
-                              IsEnabled="{Binding !IsOllamaReady}" />
-                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="Gray"
-                                Text="برای استفاده از سایر مدل‌ها می‌توانید به سایت https://ollama.com/search بروید و اسم مدل مورد نظر را انتخاب و در ورودی بالا وارد کنید." />
-                    <Button Content="نصب Ollama و دانلود مدل"
-                            Command="{Binding InstallOllamaCommand}"
-                            IsVisible="{Binding !IsOllamaReady}"
-                            IsEnabled="{Binding !IsInstallingOllama}" />
-                    <TextBox Text="{Binding OllamaLog}" IsReadOnly="True" AcceptsReturn="True"
-                              FontFamily="Menlo,Consolas,monospace" FontSize="11" Height="80"
-                              IsVisible="{Binding IsInstallingOllama}" />
-                </StackPanel>
-            </Border>
-
-            <!-- ۵) مدل embedding برای جستجوی معنایی -->
-            <Border Background="#22808080" CornerRadius="8" Padding="14" IsVisible="{Binding IsHomebrewInstalled}">
-                <StackPanel Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="۵) مدل جستجوی معنایی (Embedding)" FontWeight="Bold" />
-                        <TextBlock Text="✅" IsVisible="{Binding IsEmbeddingReady}" />
-                    </StackPanel>
-                    <TextBox Text="{Binding EmbeddingModelInput}" PlaceholderText="bge-m3" />
-                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="Gray"
-                                Text="این مدل به برنامه کمک می‌کند خاطرات را بر اساس معنا (نه فقط کلمه) پیدا کند. مدل‌های چندزبانه‌ای مثل bge-m3 برای فارسی مناسب‌اند. برای استفاده از سایر مدل‌ها می‌توانید به سایت https://ollama.com/search بروید و اسم مدل مورد نظر را در ورودی بالا وارد کنید." />
-                    <Button Content="دانلود مدل"
-                            Command="{Binding InstallEmbeddingCommand}"
-                            IsEnabled="{Binding !IsInstallingEmbedding}" />
-                    <TextBox Text="{Binding EmbeddingLog}" IsReadOnly="True" AcceptsReturn="True"
-                              FontFamily="Menlo,Consolas,monospace" FontSize="11" Height="80"
-                              IsVisible="{Binding IsInstallingEmbedding}" />
-                </StackPanel>
-            </Border>
-
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:vm="using:VoiceDiary.ViewModels" x:Class="VoiceDiary.Views.SetupView" x:DataType="vm:SetupViewModel">
+ <UserControl.Styles>
+  <Style Selector="Border.card">
+   <Setter Property="CornerRadius" Value="15"/>
+   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="BorderBrush" Value="#44839AC0"/>
+   <Setter Property="Padding" Value="14,16"/>
+   <Setter Property="BoxShadow" Value="0 2 6 0 #10003890"/>
+  </Style>
+  <Style Selector="Button"><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="11,7"/></Style>
+  <Style Selector="TextBlock.label"><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="16"/></Style>
+  <Style Selector="StackPanel.spec"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="Spacing" Value="5"/></Style>
+  <Style Selector="StackPanel.spec TextBlock"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="TextAlignment" Value="Center"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+ </UserControl.Styles>
+ <ScrollViewer>
+  <StackPanel Margin="24" Spacing="14">
+   <Grid ColumnDefinitions="Auto,*">
+    <Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !Busy}" BorderBrush="#0969ED" Background="Transparent" VerticalAlignment="Center">
+     <StackPanel Orientation="Horizontal" Spacing="9">
+      <TextBlock Text="بررسی وضعیت"/>
+      <PathIcon Width="18" Height="18" Foreground="#0969ED" Data="M20 3V10H13L16 7A7 7 0 1 0 19 14H22A10 10 0 1 1 18 5Z"/>
+     </StackPanel>
+    </Button>
+    <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Right" Margin="12,0,0,0">
+     <TextBlock Text="مدیریت مدل‌های هوش مصنوعی" FontWeight="Bold" FontSize="27"/>
+    </Viewbox>
+   </Grid>
+   <Border Classes="card" BorderBrush="#746B92EB">
+    <Border.Background>
+     <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#2066B3FF" Offset="0"/><GradientStop Color="#28977AFB" Offset="1"/>
+     </LinearGradientBrush>
+    </Border.Background>
+    <Grid ColumnDefinitions="*,1,*,1,*">
+     <StackPanel Classes="spec">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+       <TextBlock Classes="label" Text="سرویس Ollama"/>
+       <Path Stroke="#116BE9" StrokeThickness="1.7" Data="M1 2 H21 V9 H1 Z M1 13 H21 V20 H1 Z M4 5 H8 M4 16 H8"/>
+      </StackPanel>
+      <TextBlock Text="{Binding Service}"/>
+     </StackPanel>
+     <Border Grid.Column="1" Background="#456B92EB"/>
+     <StackPanel Classes="spec" Grid.Column="2">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+       <TextBlock Classes="label" Text="حافظه"/>
+       <Path Stroke="#116BE9" StrokeThickness="1.7" Data="M1 4 H25 V17 H1 Z M6 8 V13 M12 8 V13 M18 8 V13 M5 17 V20 M11 17 V20 M17 17 V20"/>
+      </StackPanel>
+      <TextBlock Text="{Binding Memory}"/>
+     </StackPanel>
+     <Border Grid.Column="3" Background="#456B92EB"/>
+     <StackPanel Classes="spec" Grid.Column="4">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+       <TextBlock Classes="label" Text="پردازنده"/>
+       <Path Stroke="#116BE9" StrokeThickness="1.7" Data="M4 4 H20 V20 H4 Z M8 1 V4 M12 1 V4 M16 1 V4 M8 20 V23 M12 20 V23 M16 20 V23 M1 8 H4 M1 12 H4 M1 16 H4 M20 8 H23 M20 12 H23 M20 16 H23"/>
+      </StackPanel>
+      <TextBlock Text="{Binding Cpu}" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+     </StackPanel>
+    </Grid>
+   </Border>
+   <WrapPanel IsEnabled="{Binding !Busy}" HorizontalAlignment="Right">
+    <Button Content="نصب Homebrew" IsVisible="{Binding NeedsBrew}" Command="{Binding InstallCommand}" CommandParameter="brew"/>
+    <Button Content="نصب FFmpeg" IsVisible="{Binding NeedsAudio}" Command="{Binding InstallCommand}" CommandParameter="ffmpeg"/>
+    <Button Content="راه‌اندازی Ollama" IsVisible="{Binding NeedsService}" Command="{Binding InstallCommand}" CommandParameter="ollama"/>
+   </WrapPanel>
+   <ItemsControl ItemsSource="{Binding Rows}" IsEnabled="{Binding !Busy}">
+    <ItemsControl.ItemTemplate>
+     <DataTemplate x:DataType="vm:ModelRow">
+      <Border Classes="card" Margin="0,0,0,12" MinHeight="91">
+       <Grid ColumnDefinitions="Auto,Auto,*,1,1.02*,Auto">
+        <StackPanel VerticalAlignment="Center" Spacing="4">
+         <Button IsVisible="{Binding Ready}" Command="{Binding Owner.TestCommand}" CommandParameter="{Binding}" AutomationProperties.Name="آزمون مدل">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+           <TextBlock Text="آزمون"/>
+           <PathIcon Width="12" Height="14" Foreground="#0969ED" Data="M0 0 L14 8 L0 16 Z"/>
+          </StackPanel>
+         </Button>
+         <Button Content="{Binding Action}" Classes="accent" IsVisible="{Binding CanApply}" Command="{Binding Owner.ApplyCommand}" CommandParameter="{Binding}"/>
         </StackPanel>
-    </ScrollViewer>
-
+        <Grid Grid.Column="1" Width="38" VerticalAlignment="Center">
+         <Path IsVisible="{Binding Ready}" Stroke="#15A34A" StrokeThickness="2" HorizontalAlignment="Center"
+           Data="M1 11 A10 10 0 1 0 21 11 A10 10 0 1 0 1 11 M6 11 L10 15 L16 8" ToolTip.Tip="نصب شده"/>
+         <TextBlock IsVisible="{Binding !Ready}" Text="—" HorizontalAlignment="Center"/>
+        </Grid>
+        <StackPanel Grid.Column="2" Margin="4,0,12,0" VerticalAlignment="Center" Spacing="4">
+         <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected, Mode=TwoWay}" HorizontalAlignment="Stretch" CornerRadius="7">
+          <ComboBox.ItemTemplate>
+           <DataTemplate x:DataType="vm:ModelChoice">
+            <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Size}" TextTrimming="CharacterEllipsis"/>
+           </DataTemplate>
+          </ComboBox.ItemTemplate>
+         </ComboBox>
+         <TextBlock Text="{Binding Caption}" HorizontalAlignment="Right" FontSize="12" TextWrapping="Wrap" Foreground="#4085DF"/>
+        </StackPanel>
+        <Border Grid.Column="3" Background="#42839AC0"/>
+        <StackPanel Grid.Column="4" VerticalAlignment="Center" Margin="8,0,12,0" Spacing="4">
+         <TextBlock Text="{Binding Title}" TextAlignment="Right" Classes="label" TextWrapping="Wrap"/>
+         <TextBlock Text="{Binding Engine}" TextAlignment="Right" Opacity=".74"/>
+        </StackPanel>
+        <Border Grid.Column="5" Width="54" Height="54" Background="{Binding Tint}" CornerRadius="13">
+         <Path Data="{Binding Icon}" Stroke="{Binding Color}" StrokeThickness="2" StrokeLineCap="Round" Width="29" Height="29"
+               Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+       </Grid>
+      </Border>
+     </DataTemplate>
+    </ItemsControl.ItemTemplate>
+   </ItemsControl>
+   <Grid>
+    <ToggleButton Name="AddPanel" Content="＋ مدل جدید" CornerRadius="8"/>
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+     <TextBlock Text="دانلودها" FontWeight="Bold" FontSize="22"/>
+     <Path VerticalAlignment="Center" Stroke="{Binding $parent[UserControl].Foreground}" StrokeThickness="2" Data="M11 1 V16 M4 9 L11 16 L18 9 M1 16 V22 H21 V16"/>
+    </StackPanel>
+   </Grid>
+   <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding #AddPanel.IsChecked}" IsEnabled="{Binding !Busy}">
+    <Button Content="دانلود و فعال‌سازی" Command="{Binding AddCommand}"/>
+    <TextBox Grid.Column="1" Margin="8,0" Text="{Binding Custom}" PlaceholderText="نام مدل Ollama"/>
+    <ComboBox Grid.Column="2" SelectedIndex="{Binding Kind, Mode=TwoWay}">
+     <ComboBoxItem Content="مدل زبانی"/><ComboBoxItem Content="جستجوی معنایی"/>
+    </ComboBox>
+   </Grid>
+   <Border Classes="card">
+    <StackPanel Spacing="8">
+     <Grid ColumnDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding Job, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <Button Command="{Binding PauseCommand}" IsVisible="{Binding Downloading}" ToolTip.Tip="مکث" AutomationProperties.Name="مکث">
+       <PathIcon Data="M1 1 H5 V16 H1 Z M10 1 H14 V16 H10 Z" Foreground="#0969ED" Width="14" Height="16"/>
+      </Button>
+      <Button Command="{Binding ResumeCommand}" IsVisible="{Binding Retry}" Content="ادامه / تلاش دوباره"/>
+      <TextBlock Grid.Column="1" IsVisible="{Binding !Unknown}" Text="{Binding Percent, StringFormat='{}{0}%'}" VerticalAlignment="Center" Margin="12,0"/>
+      <ProgressBar Grid.Column="2" Height="9" CornerRadius="5" IsIndeterminate="{Binding Unknown}" Value="{Binding Percent}" VerticalAlignment="Center" FlowDirection="RightToLeft"/>
+      <TextBlock Grid.Column="3" Text="{Binding Job}" MaxWidth="195" TextTrimming="CharacterEllipsis" Margin="12,0,0,0" VerticalAlignment="Center"/>
+     </Grid>
+     <TextBlock Text="{Binding Message}" TextWrapping="Wrap" TextAlignment="Right" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+     <TextBlock Text="دانلود فعالی وجود ندارد." HorizontalAlignment="Right" Opacity=".7" IsVisible="{Binding Job, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+    </StackPanel>
+   </Border>
+  </StackPanel>
+ </ScrollViewer>
 </UserControl>

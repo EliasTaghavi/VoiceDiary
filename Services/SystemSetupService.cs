@@ -28,8 +28,9 @@ public class SystemSetupService
             "/bin/bash -c \\\"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\\\"";
 
         var script = $"tell application \"Terminal\" to do script \"{installCmd}\"";
-        Process.Start(new ProcessStartInfo("osascript", $"-e '{script}'")
+        Process.Start(new ProcessStartInfo("osascript")
         {
+            ArgumentList = { "-e", script },
             UseShellExecute = false,
         });
     }
@@ -48,24 +49,40 @@ public class SystemSetupService
     {
         Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
 
+        var partial = destPath + ".part";
+        var offset = File.Exists(partial) ? new FileInfo(partial).Length : 0;
         using var http = new HttpClient();
-        using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
-        response.EnsureSuccessStatusCode();
-
-        var totalBytes = response.Content.Headers.ContentLength ?? -1L;
-        await using var httpStream = await response.Content.ReadAsStreamAsync(ct);
-        await using var fileStream = File.Create(destPath);
-
-        var buffer = new byte[81920];
-        long readSoFar = 0;
-        int bytesRead;
-        while ((bytesRead = await httpStream.ReadAsync(buffer, ct)) > 0)
+        using var request = new HttpRequestMessage(HttpMethod.Get,url);
+        if (offset > 0) request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(offset,null);
+        using var response = await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,ct);
+        if ((int)response.StatusCode == 416 && offset > 0)
         {
-            await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
-            readSoFar += bytesRead;
-            if (totalBytes > 0)
-                percent.Report((int)(readSoFar * 100 / totalBytes));
+            File.Delete(partial);
+            await DownloadFileAsync(url,destPath,percent,ct);
+            return;
         }
+        response.EnsureSuccessStatusCode();
+        if ((int)response.StatusCode != 206) offset = 0;
+        else if (response.Content.Headers.ContentRange?.From != offset) throw new IOException("بازهٔ دانلود نامعتبر است.");
+        var total = response.Content.Headers.ContentRange?.Length ?? (response.Content.Headers.ContentLength + offset);
+        var current = offset;
+        var last = -1;
+        await using (var input = await response.Content.ReadAsStreamAsync(ct))
+        await using (var output = new FileStream(partial,offset>0 ? FileMode.Append : FileMode.Create,FileAccess.Write,FileShare.Read,81920,true))
+        {
+            var buffer = new byte[81920];
+            int n;
+            while ((n = await input.ReadAsync(buffer,ct)) > 0)
+            {
+                await output.WriteAsync(buffer.AsMemory(0,n),ct);
+                current += n;
+                if (total > 0 && (int)(100*current/total.Value) != last)
+                    percent.Report(last = (int)(100*current/total.Value));
+            }
+        }
+        ct.ThrowIfCancellationRequested();
+        if (current == 0 || (total.HasValue && current != total)) throw new IOException("دانلود ناقص است.");
+        File.Move(partial,destPath,true);
     }
 
     private static async Task RunStreamedAsync(
