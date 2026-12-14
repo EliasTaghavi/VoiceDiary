@@ -19,7 +19,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public SetupViewModel SetupViewModel { get; } = new();
     public SettingsViewModel SettingsViewModel { get; } = new();
 
-    private readonly ArchiveService _archive = new();
+
     private readonly DiaryIndexService _index;
     public SearchViewModel SearchViewModel { get; }
 
@@ -129,7 +129,14 @@ public partial class MainWindowViewModel : ViewModelBase
                 StatusText = $"ضبط ناموفق. جزئیات:\n{_recorder.LastError}";
                 return;
             }
-            await ProcessRecordingAsync(wavPath);
+            var sky = SettingsViewModel.Weather.Snapshot;
+            try { await ProcessRecordingAsync(wavPath); }
+            finally
+            {
+                await TimelineStore.Shared.UpdateAsync(wavPath, sky == null ? null : sky.Icon + " " + sky.Text.Split('\n')[0]);
+                ArchiveViewModel.RefreshIfOpened();
+                _ = EnrichAsync(Path.GetFileNameWithoutExtension(wavPath));
+            }
         }
         catch (Exception ex)
         {
@@ -141,6 +148,27 @@ public partial class MainWindowViewModel : ViewModelBase
             IsManualSession = false;
             IsPaused = false;
             IsProcessing = false;
+        }
+    }
+
+    public event Action? MetadataChanged;
+
+    private async Task EnrichAsync(string key)
+    {
+        try
+        {
+            var store = TimelineStore.Shared;
+            var original = await store.DetailsAsync(key);
+            if (string.IsNullOrWhiteSpace(original.Markdown)) return;
+            var suggested = await TimelineStore.SuggestAsync(original, default);
+            await store.EditAsync(key,original,suggested);
+            ArchiveViewModel.RefreshIfOpened();
+            MetadataChanged?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            // The recording remains usable with its local preview if Ollama is unavailable.
+            System.Diagnostics.Debug.WriteLine(ex.GetType().Name);
         }
     }
 
@@ -167,7 +195,7 @@ public partial class MainWindowViewModel : ViewModelBase
             : $"ذخیره شد: {Path.GetFileName(mdPath)}";
 
         StatusText = "در حال آماده‌سازی برای جستجو...";
-        var entry = _archive.LoadEntries().FirstOrDefault(e => e.WavPath == wavPath);
+        var entry = TimelineStore.Shared.Entry(Path.GetFileNameWithoutExtension(wavPath));
         var indexed = entry is not null && await _index.IndexEntryAsync(entry);
 
         StatusText = indexed

@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ x:Class="VoiceDiary.Views.MemoryEditor" Title="جزئیات خاطره" Width="650" Height="690" MinWidth="430" MinHeight="420"
+ WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft" FontFamily="avares://Voicediary/Assets/Fonts#Vazirmatn">
+ <Grid Margin="22" RowDefinitions="Auto,*,Auto,Auto">
+  <TextBlock Name="When" FontSize="18" FontWeight="Bold" Margin="0,0,0,12"/>
+  <ScrollViewer Grid.Row="1">
+   <StackPanel Spacing="8" Margin="0,0,12,0">
+    <TextBlock Text="عنوان"/>
+    <TextBox Name="Heading"/>
+    <TextBlock Text="خلاصه"/>
+    <TextBox Name="Summary" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"/>
+    <TextBlock Text="برچسب‌ها"/>
+    <TextBox Name="Tags"/>
+    <Button Name="Suggest" Content="پیشنهاد عنوان، خلاصه و برچسب با هوش مصنوعی محلی" Click="Generate"/>
+    <TextBlock Text="متن خاطره (Markdown)"/>
+    <TextBox Name="Note" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="170"/>
+    <Expander Header="متن خام ضبط" HorizontalAlignment="Stretch">
+     <SelectableTextBlock Name="Raw" TextWrapping="Wrap"/>
+    </Expander>
+   </StackPanel>
+  </ScrollViewer>
+  <TextBlock Name="Message" Grid.Row="2" TextWrapping="Wrap" Margin="0,8"/>
+  <WrapPanel Grid.Row="3">
+   <Button Name="SaveButton" Classes="accent" Content="ذخیره" Click="Save" Margin="4"/>
+   <Button Content="انصراف" Click="Dismiss" Margin="4"/>
+   <Button Name="DeleteButton" Content="انتقال به زباله‌دان" Click="Delete" Margin="4"/>
+  </WrapPanel>
+ </Grid>
+</Window>

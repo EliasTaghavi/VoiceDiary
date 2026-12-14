@@ -1,48 +1,124 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:VoiceDiary.ViewModels"
-             xmlns:models="using:VoiceDiary.Models"
-             x:Class="VoiceDiary.Views.ArchiveView"
-             x:DataType="vm:ArchiveViewModel">
-
-    <ScrollViewer Margin="16">
-        <ItemsControl x:Name="EntriesList" ItemsSource="{Binding Entries}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="models:DiaryEntry">
-                    <Border Background="#22808080"
-                            CornerRadius="8"
-                            Padding="14,10"
-                            Margin="0,0,0,8">
-                        <Grid ColumnDefinitions="*,Auto">
-
-                            <TextBlock Grid.Column="0"
-                                        Text="{Binding DisplayDate}"
-                                        VerticalAlignment="Center"
-                                        FontSize="14" />
-
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                <Button Content="🎵"
-                                        IsEnabled="{Binding HasWav}"
-                                        ToolTip.Tip="فایل صوتی خام"
-                                        Command="{Binding $parent[ItemsControl].((vm:ArchiveViewModel)DataContext).OpenFileCommand}"
-                                        CommandParameter="{Binding WavPath}" />
-                                <Button Content="📝"
-                                        IsEnabled="{Binding HasTxt}"
-                                        ToolTip.Tip="متن خام Whisper"
-                                        Command="{Binding $parent[ItemsControl].((vm:ArchiveViewModel)DataContext).OpenFileCommand}"
-                                        CommandParameter="{Binding TxtPath}" />
-                                <Button Content="📄"
-                                        IsEnabled="{Binding HasMd}"
-                                        ToolTip.Tip="یادداشت نهایی فرمت‌شده"
-                                        Command="{Binding $parent[ItemsControl].((vm:ArchiveViewModel)DataContext).OpenFileCommand}"
-                                        CommandParameter="{Binding MdPath}" />
-                            </StackPanel>
-
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </ScrollViewer>
-
+<UserControl xmlns:local="using:VoiceDiary.Views" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:vm="using:VoiceDiary.ViewModels" xmlns:s="using:VoiceDiary.Services"
+ x:Class="VoiceDiary.Views.ArchiveView" x:DataType="vm:ArchiveViewModel">
+ <UserControl.Resources>
+  <StreamGeometry x:Key="HeartShape">M11 19 C9 17 1 12 1 6.8 C1 1 7 -1 11 4.4 C15 -1 21 1 21 6.8 C21 12 13 17 11 19 Z</StreamGeometry>
+ </UserControl.Resources>
+ <UserControl.Styles>
+  <Style Selector="Path.heart">
+   <Setter Property="Data" Value="{StaticResource HeartShape}"/>
+   <Setter Property="Width" Value="22"/>
+   <Setter Property="Height" Value="20"/>
+   <Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}"/>
+   <Setter Property="StrokeThickness" Value="1.7"/>
+  </Style>
+  <Style Selector="Path.heart.filled">
+   <Setter Property="Fill" Value="#0969ED"/>
+   <Setter Property="Stroke" Value="#0969ED"/>
+  </Style>
+  <Style Selector="Button.audio /template/ ContentPresenter">
+   <Setter Property="Background" Value="#0969ED"/>
+   <Setter Property="BorderThickness" Value="0"/>
+  </Style>
+  <Style Selector="Button.audio:pointerover /template/ ContentPresenter">
+   <Setter Property="Background" Value="#075ACB"/>
+  </Style>
+  <Style Selector="Button.audio:pressed /template/ ContentPresenter">
+   <Setter Property="Background" Value="#0648A3"/>
+  </Style>
+  <Style Selector="Button.audio.playing Path.play"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Button.audio Path.pause"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Button.audio.playing Path.pause"><Setter Property="IsVisible" Value="True"/></Style>
+ </UserControl.Styles>
+ <Grid Margin="20,22,16,8" RowDefinitions="Auto,Auto,*,Auto">
+  <Grid ColumnDefinitions="Auto,*,Auto">
+   <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+    <ToggleButton Width="42" Height="36" CornerRadius="8" Padding="0" HorizontalContentAlignment="Center"
+                  VerticalContentAlignment="Center" Background="Transparent" BorderBrush="#608099B0"
+                  IsChecked="{Binding Favorites, Mode=TwoWay}" ToolTip.Tip="علاقه‌مندی‌ها" AutomationProperties.Name="علاقه‌مندی‌ها">
+     <ToggleButton.Styles>
+      <Style Selector="ToggleButton:checked /template/ ContentPresenter">
+       <Setter Property="Background" Value="#250969ED"/>
+      </Style>
+     </ToggleButton.Styles>
+     <Path Classes="heart" Classes.filled="{Binding Favorites}"/>
+    </ToggleButton>
+    <ToggleButton Content="زباله‌دان" IsChecked="{Binding Trash, Mode=TwoWay}"/>
+    <ToggleButton Name="Filters" Content="فیلتر"/>
+   </StackPanel>
+   <StackPanel Grid.Column="2" Spacing="8">
+    <TextBlock Text="خط زمان" HorizontalAlignment="Right" FontSize="30" FontWeight="Bold"/>
+    <StackPanel Orientation="Horizontal" Spacing="4">
+     <Button Content="‹" Command="{Binding MonthCommand}" CommandParameter="prev"/>
+     <Button Content="{Binding MonthLabel}" Command="{Binding MonthCommand}" CommandParameter="all" ToolTip.Tip="همهٔ ماه‌ها"/>
+     <Button Content="›" Command="{Binding MonthCommand}" CommandParameter="next"/>
+    </StackPanel>
+   </StackPanel>
+  </Grid>
+  <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,8" IsVisible="{Binding #Filters.IsChecked}">
+   <Button Content="اعمال" Command="{Binding FilterCommand}"/>
+   <TextBox Grid.Column="1" Text="{Binding Query}" PlaceholderText="عنوان، پیش‌نمایش یا برچسب" FlowDirection="RightToLeft"/>
+  </Grid>
+  <ListBox Grid.Row="2" Name="Timeline" ItemsSource="{Binding Entries}" Background="Transparent" BorderThickness="0"
+           ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+   <ListBox.OpacityMask>
+    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+     <GradientStop Offset="0" Color="Transparent"/><GradientStop Offset="0.065" Color="Black"/>
+     <GradientStop Offset="0.93" Color="Black"/><GradientStop Offset="1" Color="Transparent"/>
+    </LinearGradientBrush>
+   </ListBox.OpacityMask>
+   <ListBox.Styles>
+    <Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/></Style>
+    <Style Selector="ListBoxItem /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+   </ListBox.Styles>
+   <ListBox.ItemTemplate>
+    <DataTemplate x:DataType="s:MemoryCard">
+     <Grid ColumnDefinitions="*,30" Height="278">
+      <Border Grid.Column="1" Width="2" Background="#486699FF"/>
+      <Ellipse Grid.Column="1" VerticalAlignment="Top" Margin="0,30,0,0" Width="13" Height="13" Fill="#0969ED"/>
+      <Grid RowDefinitions="Auto,*" Margin="6,24,6,6">
+       <TextBlock Text="{Binding Date}" HorizontalAlignment="Right" FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+       <Border Grid.Row="1" CornerRadius="16" Padding="18,12" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" BorderBrush="#307498BF" BorderThickness="1" BoxShadow="0 2 6 0 #10003890">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+         <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
+          <Button Content="•••" Background="Transparent">
+           <Button.Flyout>
+            <Flyout><StackPanel Spacing="6">
+             <Button Content="جزئیات، ویرایش و مدیریت" Click="Edit"/>
+             <Button Content="صوت اصلی" Click="OpenSource" Tag="{Binding Entry.WavPath}"/>
+             <Button Content="متن خام" Click="OpenSource" Tag="{Binding Entry.TxtPath}"/>
+             <Button Content="متن ساختاریافته" Click="OpenSource" Tag="{Binding Entry.MdPath}"/>
+            </StackPanel></Flyout>
+           </Button.Flyout>
+          </Button>
+          <Button AutomationProperties.Name="علاقه‌مندی" Background="Transparent" Foreground="#0969ED" Padding="6"
+             Command="{Binding $parent[ListBox].((vm:ArchiveViewModel)DataContext).FavoriteCommand}" CommandParameter="{Binding}">
+           <Path Classes="heart" Classes.filled="{Binding Favorite}"/>
+          </Button>
+         </StackPanel>
+         <TextBlock PointerPressed="OpenDetails" Cursor="Hand" ToolTip.Tip="مشاهده و مدیریت خاطره" Text="{Binding Title}" Margin="100,0,0,0" TextAlignment="Right" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="19" FontWeight="Bold"/>
+         <TextBlock Grid.Row="1" Text="{Binding Weather}" HorizontalAlignment="Right" Opacity="0.75"/>
+         <TextBlock Grid.Row="2" Text="{Binding Preview}" FlowDirection="RightToLeft" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+         <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,6">
+          <TextBlock Text="{Binding Duration}" VerticalAlignment="Center"/>
+          <local:MemoryWave Grid.Column="1" Height="32" Margin="20,0" Progress="{Binding #Position.Value}" IsHitTestVisible="False"/>
+          <Slider Opacity="0.06" Grid.Column="1" Margin="12,0" Minimum="0" Maximum="100" Name="Position" DataContextChanged="ResetPosition"/>
+          <Button Grid.Column="2" Width="40" Height="40" CornerRadius="20" Classes="audio" Padding="0" Click="PlayAudio" HorizontalContentAlignment="Center"
+                  VerticalContentAlignment="Center" AutomationProperties.Name="پخش یا مکث">
+           <Grid Width="20" Height="20" IsHitTestVisible="False">
+            <Path Classes="play" Fill="White" Data="M5 2 Q5 0.6 6.5 1.5 L19 9 Q20.5 10 19 11 L6.5 18.5 Q5 19.4 5 18 Z"/>
+            <Path Classes="pause" Fill="White" Data="M3 2 H8 V18 H3 Z M12 2 H17 V18 H12 Z"/>
+           </Grid>
+          </Button>
+         </Grid>
+         <TextBlock Grid.Row="4" Text="{Binding Tags}" HorizontalAlignment="Right" Foreground="#4383DD" TextTrimming="CharacterEllipsis"/>
+        </Grid>
+       </Border>
+      </Grid>
+     </Grid>
+    </DataTemplate>
+   </ListBox.ItemTemplate>
+  </ListBox>
+  <TextBlock Grid.Row="3" Text="{Binding Status}" TextAlignment="Center" TextWrapping="Wrap"/>
+ </Grid>
 </UserControl>

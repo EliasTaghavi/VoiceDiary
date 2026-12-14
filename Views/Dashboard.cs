@@ -27,6 +27,7 @@ public partial class MainWindow
         if (DataContext is not MainWindowViewModel vm) return;
         var weather = vm.SettingsViewModel.Weather;
         weather.Start();
+        vm.MetadataChanged += () => { if (Pages.Children[0].IsVisible) RefreshHome(); };
         _selected = HomeButton;
         HomeButton.Classes.Add("selected");
         for (int i = 0; i < _samples.Length; i++)
@@ -98,7 +99,7 @@ public partial class MainWindow
         }
     }
 
-    private void RefreshHome()
+    private async void RefreshHome()
     {
         var name = AppSettings.DisplayName;
         Greeting.Text = string.IsNullOrWhiteSpace(name) ? "سلام" : $"سلام، {name}";
@@ -106,14 +107,12 @@ public partial class MainWindow
         Recent.Children.Clear();
         try
         {
-            foreach (var entry in new ArchiveService().LoadEntries().Take(3))
+            var cards = await TimelineStore.Shared.PageAsync(3);
+            Recent.Children.Clear();
+            foreach (var card in cards)
             {
-                var title = PersianDate.Format(entry.Timestamp);
-                if (entry.HasMd)
-                {
-                    var first = File.ReadLines(entry.MdPath).FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
-                    if (first != null) title = first.Trim(' ', '#', '*') + "\n" + title;
-                }
+                var entry = card.Entry;
+                var title = card.Title + "\n" + card.Date;
                 var play = new Button { Content = "▶", Margin = new Thickness(12, 0) };
                 play.Click += (_, _) => Play(play, entry.WavPath);
                 var row = new DockPanel { Margin = new Thickness(0, 5) };

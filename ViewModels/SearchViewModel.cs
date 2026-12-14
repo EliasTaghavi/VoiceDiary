@@ -28,6 +28,14 @@ public partial class SearchViewModel : ViewModelBase
     [ObservableProperty] private string _statusText = "";
     [ObservableProperty] private string _answerText = "";
 
+    public void ClearResults()
+    {
+        _searchCts?.Cancel();
+        Results.Clear();
+        AnswerText = StatusText = "";
+        IsBusy = false;
+    }
+
     public SearchViewModel(DiaryIndexService index, OllamaService ollama)
     {
         _index = index;
@@ -42,7 +50,8 @@ public partial class SearchViewModel : ViewModelBase
 
         try
         {
-            var entries = _archive.LoadEntries();
+            var hidden = await TimelineStore.Shared.HiddenAsync();
+            var entries = _archive.LoadEntries().Where(e=>!hidden.Contains(DiaryIndexService.KeyOf(e))).ToList();
             if (entries.Count == 0)
             {
                 StatusText = "هنوز خاطره‌ای برای جستجو وجود ندارد.";
@@ -84,9 +93,12 @@ public partial class SearchViewModel : ViewModelBase
 
         try
         {
-            var hits = await _index.SearchAsync(query, 10, ct);
+            var hidden = await TimelineStore.Shared.HiddenAsync();
+            var matches = await _index.SearchAsync(query, 10 + hidden.Count, ct);
 
+            ct.ThrowIfCancellationRequested();
             var byKey = _archive.LoadEntries().ToDictionary(DiaryIndexService.KeyOf);
+            var hits = matches.Where(h => !hidden.Contains(h.Key) && byKey.ContainsKey(h.Key)).Take(10).ToList();
             foreach (var hit in hits)
                 if (byKey.TryGetValue(hit.Key, out var entry))
                     Results.Add(entry);
