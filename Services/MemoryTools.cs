@@ -20,14 +20,14 @@ public sealed partial class TimelineStore
         cmd.CommandText = "SELECT title,preview,tags,markdown,raw FROM memories JOIN transcripts USING(id) WHERE id=$id";
         cmd.Parameters.AddWithValue("$id",key);
         using var row = cmd.ExecuteReader();
-        if (!row.Read()) throw new IOException("خاطره پیدا نشد.");
+        if (!row.Read()) throw new IOException(UiLanguage.Get("NoNotes"));
         return new(row.GetString(0),row.GetString(1),row.GetString(2),row.GetString(3),row.GetString(4));
     }
 
     public static async Task<MemoryDetails> SuggestAsync(MemoryDetails data, CancellationToken token)
     {
         var text = string.IsNullOrWhiteSpace(data.Markdown) ? data.Raw : data.Markdown;
-        if (string.IsNullOrWhiteSpace(text)) throw new InvalidOperationException("متنی برای تحلیل وجود ندارد.");
+        if (string.IsNullOrWhiteSpace(text)) throw new InvalidOperationException(UiLanguage.Get("NoText"));
         var ai = new OllamaService();
         var result = await ai.GenerateAsync("""
             فقط یک شیء JSON با ساختار {"title":"عنوان کوتاه","summary":"خلاصه در دو جمله","tags":["موضوع","موضوع"]} بنویس.
@@ -59,7 +59,7 @@ public sealed partial class TimelineStore
             var entry = Entry(key);
             var path = entry.MdPath;
             if ((File.Exists(path) ? File.ReadAllText(path) : "") != original.Markdown)
-                throw new IOException("متن بیرون برنامه تغییر کرده است. ابتدا آرشیو را دوباره همگام کنید.");
+                throw new IOException(UiLanguage.Get("ExternalChange"));
             using var cmd = db.CreateCommand();
             cmd.Transaction = tx;
             cmd.CommandText = "UPDATE memories SET title=$title,preview=$summary,tags=$tags WHERE id=$id AND title=$old AND preview=$prior AND tags=$oldtags AND EXISTS (SELECT 1 FROM transcripts WHERE id=$id AND markdown=$original)";
@@ -71,7 +71,7 @@ public sealed partial class TimelineStore
             cmd.Parameters.AddWithValue("$title",value.Title);
             cmd.Parameters.AddWithValue("$summary",value.Summary);
             cmd.Parameters.AddWithValue("$tags",value.Tags);
-            if (cmd.ExecuteNonQuery()!=1) throw new IOException("خاطره تغییر کرده است. دوباره باز کنید.");
+            if (cmd.ExecuteNonQuery()!=1) throw new IOException(UiLanguage.Get("Conflict"));
             if (original.Markdown != value.Markdown)
             {
                 var tmp = path + Guid.NewGuid().ToString("N") + ".tmp";

@@ -45,7 +45,7 @@ public class OllamaService
 
             if (!response.IsSuccessStatusCode)
             {
-                LastError = $"Ollama خطا داد ({(int)response.StatusCode}): {await response.Content.ReadAsStringAsync(ct)}";
+                LastError = $"{UiLanguage.Get("ErrorOllama")} ({(int)response.StatusCode}): {await response.Content.ReadAsStringAsync(ct)}";
                 return null;
             }
 
@@ -59,7 +59,7 @@ public class OllamaService
         }
         catch (TaskCanceledException) when (!ct.IsCancellationRequested)
         {
-            LastError = "پاسخ Ollama بیش از حد طول کشید.";
+            LastError = UiLanguage.Get("Timeout");
             return null;
         }
     }
@@ -78,7 +78,7 @@ public class OllamaService
             {
                 LastError = response.StatusCode == HttpStatusCode.NotFound
                     ? $"مدل embedding «{model}» نصب نیست. از تب «راه‌اندازی» (مرحله ۵) نصبش کن."
-                    : $"Ollama خطا داد ({(int)response.StatusCode}): {await response.Content.ReadAsStringAsync(ct)}";
+                    : $"{UiLanguage.Get("ErrorOllama")} ({(int)response.StatusCode}): {await response.Content.ReadAsStringAsync(ct)}";
                 return null;
             }
 
@@ -99,7 +99,7 @@ public class OllamaService
         }
         catch (TaskCanceledException) when (!ct.IsCancellationRequested)
         {
-            LastError = "پاسخ Ollama بیش از حد طول کشید.";
+            LastError = UiLanguage.Get("Timeout");
             return null;
         }
     }

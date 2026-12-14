@@ -40,8 +40,16 @@ public partial class WeatherViewModel : ViewModelBase
     }
     private bool _requested;
     public string Temperature => Snapshot?.Text.Split('\n')[0] ?? "";
-    public string Description => Snapshot?.Text.Split('\n')[^1] ?? "";
-    public string LastUpdate => Snapshot == null ? "" : "آخرین دریافت " + PersianDate.Format(Snapshot.Received.LocalDateTime);
+    public string Description
+    {
+        get
+        {
+            if (Snapshot is not { } weather) return "";
+            var condition = weather.Text.Split('،')[^1].Trim();
+            return weather.Place.City + (AppSettings.UseEnglish ? ", " : "، ") + UiLanguage.Translate(condition);
+        }
+    }
+    public string LastUpdate => Snapshot == null ? "" : UiLanguage.Get("Updated") + PersianDate.Format(Snapshot.Received.LocalDateTime);
 
     public WeatherViewModel()
     {
@@ -54,8 +62,15 @@ public partial class WeatherViewModel : ViewModelBase
                 City = saved.Place.City;
             }
         }
-        catch (Exception) { Message = "اطلاعات هوا خوانده نشد. شهر را دوباره انتخاب کنید."; }
+        catch (Exception) { Message = UiLanguage.Get("WeatherRead"); }
         _timer.Tick += (_, _) => Check();
+    }
+
+    public void Localize()
+    {
+        Message=UiLanguage.Translate(Message);
+        OnPropertyChanged(nameof(LastUpdate));
+        OnPropertyChanged(nameof(Description));
     }
 
     public void Start() { _timer.Start(); Check(); }
@@ -72,7 +87,7 @@ public partial class WeatherViewModel : ViewModelBase
     [RelayCommand] private Task SaveCityAsync()
     {
         if (!string.IsNullOrWhiteSpace(City)) return UpdateAsync(City.Trim());
-        Message = "نام شهر را وارد کنید.";
+        Message = UiLanguage.Get("EnterCity");
         return Task.CompletedTask;
     }
 
@@ -82,7 +97,7 @@ public partial class WeatherViewModel : ViewModelBase
         using var request = new CancellationTokenSource();
         _active = request;
         Busy = true;
-        Message = "در حال دریافت…";
+        Message = UiLanguage.Get("Fetching");
         try
         {
             var place = query == null ? Snapshot!.Place : await WeatherService.ResolveAsync(query, request.Token);
@@ -101,7 +116,7 @@ public partial class WeatherViewModel : ViewModelBase
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
         catch (Exception)
         {
-            Message = "دریافت یا ذخیره انجام نشد." + (Enabled ? " آخرین وضعیت قبلی نمایش داده می‌شود." : "");
+            Message = UiLanguage.Get("WeatherError") + (Enabled ? UiLanguage.Get("Cached") : "");
             _retry = DateTimeOffset.UtcNow.AddMinutes(5);
         }
         finally { Busy = false; _active = null; }
@@ -114,6 +129,6 @@ public partial class WeatherViewModel : ViewModelBase
         Snapshot = null;
         City = Message = "";
         try { File.Delete(_path); File.Delete(_path + ".tmp"); }
-        catch (Exception) { Message = "پاک کردن اطلاعات ذخیره‌شده ممکن نشد."; }
+        catch (Exception) { Message = UiLanguage.Get("RemoveFailed"); }
     }
 }

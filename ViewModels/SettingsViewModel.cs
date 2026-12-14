@@ -16,8 +16,8 @@ public partial class SettingsViewModel : ViewModelBase
     public string DisplayName { get => AppSettings.DisplayName; set => AppSettings.DisplayName = value ?? ""; }
     public bool HideRecent { get=>Pref.HideRecent; set { Pref.HideRecent=value; AppSettings.Save(); } }
     public bool SkipHistory { get=>Pref.SkipWeatherHistory; set { Pref.SkipWeatherHistory=value; AppSettings.Save(); } }
-    public string[] SpeechOptions { get; } = ["فارسی","English","تشخیص خودکار"];
-    public string[] Intervals { get; } = ["۳۰ دقیقه","۱ ساعت","۳ ساعت","۶ ساعت"];
+    public string[] SpeechOptions => ["فارسی","English",UiLanguage.Get("Auto")];
+    public string[] Intervals => AppSettings.UseEnglish ? ["30 minutes","1 hour","3 hours","6 hours"] : ["۳۰ دقیقه","۱ ساعت","۳ ساعت","۶ ساعت"];
     private static readonly int[] Minutes = [30,60,180,360];
     [ObservableProperty] private int _interval = Array.IndexOf(Minutes,Pref.WeatherMinutes);
     [ObservableProperty] private int _speech = Pref.Speech switch { "en"=>1,"auto"=>2,_=>0 };
@@ -25,13 +25,13 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private int _languageIndex = AppSettings.UseEnglish ? 1 : 0;
     [ObservableProperty] private string _saveStatus = AppSettings.UseEnglish ? "Autosave" : "ذخیره خودکار";
     [ObservableProperty] private string _notice = "";
-    [ObservableProperty] private string[] _inputs = ["پیش‌فرض"];
+    [ObservableProperty] private string[] _inputs = [UiLanguage.Get("Default")];
     [ObservableProperty] private int _input;
     private bool _listing;
 
     public SettingsViewModel()
     {
-        AppSettings.Saved += ok=>SaveStatus=ok ? (AppSettings.UseEnglish ? "Autosave" : "ذخیره خودکار") : "خطا در ذخیره";
+        AppSettings.Saved += ok=>SaveStatus=ok ? (AppSettings.UseEnglish ? "Autosave" : "ذخیره خودکار") : UiLanguage.Get("SaveError");
         _ = LoadInputsAsync();
     }
 
@@ -42,11 +42,11 @@ public partial class SettingsViewModel : ViewModelBase
         try
         {
             var devices = await AudioInputs.ListAsync();
-            Inputs = devices.Prepend("پیش‌فرض").ToArray();
+            Inputs = devices.Prepend(UiLanguage.Get("Default")).ToArray();
             Input = Math.Max(0,Array.IndexOf(Inputs,Pref.Microphone));
-            if (Input==0 && Pref.Microphone!="") Notice="میکروفون انتخابی در دسترس نیست. ورودی پیش‌فرض استفاده می‌شود.";
+            if (Input==0 && Pref.Microphone!="") Notice=UiLanguage.Get("MicMissing");
         }
-        catch(Exception) { Notice="فهرست میکروفون‌ها در دسترس نیست."; }
+        catch(Exception) { Notice=UiLanguage.Get("MicError"); }
         finally { _listing=false; }
     }
     partial void OnInputChanged(int value)
@@ -59,6 +59,14 @@ public partial class SettingsViewModel : ViewModelBase
         {
             AppSettings.UseEnglish=value==1;
             UiLanguage.Apply();
+            Notice=UiLanguage.Translate(Notice);
+            Weather.Localize();
+            OnPropertyChanged(nameof(SpeechOptions));
+            OnPropertyChanged(nameof(Speech));
+            OnPropertyChanged(nameof(Intervals));
+            OnPropertyChanged(nameof(Interval));
+            OnPropertyChanged(nameof(IntervalLabel));
+            _ = LoadInputsAsync();
             SaveStatus=AppSettings.UseEnglish ? "Autosave" : "ذخیره خودکار";
         } }
     partial void OnCalendarChanged(int value)
@@ -80,7 +88,7 @@ public partial class SettingsViewModel : ViewModelBase
         AppSettings.Save();
         OnPropertyChanged(nameof(IntervalLabel));
     }
-    public string IntervalLabel => Interval==1 ? "هر ساعت" : "هر "+Intervals[Math.Max(0,Interval)];
+    public string IntervalLabel => Interval==1 ? UiLanguage.Get("Hourly") : UiLanguage.Get("Every")+Intervals[Math.Max(0,Interval)];
 
     public void SelectFolder(string path)
     {
@@ -92,7 +100,7 @@ public partial class SettingsViewModel : ViewModelBase
             Pref.Folders=prior.Where(x=>x!=path).Append(path).ToArray();
             if(!AppSettings.Save()) { Pref.Folders=prior; return; }
             OnPropertyChanged(nameof(Folder));
-            Notice="مسیر ضبط‌های بعدی تغییر کرد.";
+            Notice=UiLanguage.Get("NewFolder");
         }
         catch(Exception ex) { Notice=ex.Message; }
     }

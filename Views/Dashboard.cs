@@ -103,7 +103,7 @@ public partial class MainWindow
     {
         var name = AppSettings.DisplayName;
         Greeting.Text = AppSettings.UseEnglish ? (string.IsNullOrWhiteSpace(name) ? "Hello" : $"Hello, {name}") : (string.IsNullOrWhiteSpace(name) ? "سلام" : $"سلام، {name}");
-        Today.Text = PersianDate.Format(DateTime.Now).Split(" ساعت")[0];
+        Today.Text = PersianDate.Date(DateTime.Now);
         Recent.Children.Clear();
         Recent.IsVisible = !AppSettings.Options.HideRecent;
         if (!Recent.IsVisible) return;
@@ -124,7 +124,7 @@ public partial class MainWindow
                     TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
                 Recent.Children.Add(row);
             }
-            if (Recent.Children.Count == 0) Recent.Children.Add(new TextBlock { Text = "هنوز خاطره‌ای ثبت نشده است.", TextAlignment = TextAlignment.Right });
+            if (Recent.Children.Count == 0) Recent.Children.Add(new TextBlock { Text = UiLanguage.Get("Empty"), TextAlignment = TextAlignment.Right });
         }
         catch (Exception ex) { Recent.Children.Add(new TextBlock { Text = ex.Message }); }
     }

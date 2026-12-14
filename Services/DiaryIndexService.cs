@@ -135,7 +135,7 @@ public class DiaryIndexService
         }
         catch (SqliteException ex)
         {
-            LastError = $"ذخیره در دیتابیس جستجو ناموفق بود: {ex.Message}";
+            LastError = $"{UiLanguage.Get("IndexWrite")}{ex.Message}";
             return false;
         }
 
@@ -334,7 +334,7 @@ public class DiaryIndexService
         }
         catch (Exception ex)
         {
-            LastError = $"باز کردن دیتابیس جستجو ناموفق بود: {ex.Message}";
+            LastError = $"{UiLanguage.Get("IndexOpen")}{ex.Message}";
             return false;
         }
     }

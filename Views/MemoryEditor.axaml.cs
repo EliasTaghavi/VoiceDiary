@@ -27,7 +27,7 @@ public partial class MemoryEditor : Window
         Raw.Text = data.Raw;
         if (trash)
         {
-            DeleteButton.Content = "بازیابی خاطره";
+            DeleteButton.Content = UiLanguage.Get("Restore");
             SaveButton.IsVisible = Suggest.IsVisible = false;
             Heading.IsReadOnly = Tags.IsReadOnly = Note.IsReadOnly = Summary.IsReadOnly = true;
         }
@@ -47,16 +47,16 @@ public partial class MemoryEditor : Window
     private async void Generate(object? sender, RoutedEventArgs e)
     {
         Suggest.IsEnabled = SaveButton.IsEnabled = DeleteButton.IsEnabled = false;
-        Message.Text = "در حال تحلیل با Ollama…";
+        Message.Text = UiLanguage.Get("Analyzing");
         try
         {
             var input = Read();
             var output = await TimelineStore.SuggestAsync(input,_cancel.Token);
-            if (Read() != input) { Message.Text = "متن تغییر کرد. دوباره پیشنهاد بگیرید."; return; }
+            if (Read() != input) { Message.Text = UiLanguage.Get("Changed"); return; }
             Fill(output);
-            Message.Text = "پیشنهاد را بررسی کنید و برای ثبت آن ذخیره را بزنید.";
+            Message.Text = UiLanguage.Get("Review");
         }
-        catch (Exception ex) { Message.Text = "پیشنهاد آماده نشد. " + ex.Message; }
+        catch (Exception ex) { Message.Text = UiLanguage.Get("FailedSuggestion") + ex.Message; }
         finally { Suggest.IsEnabled = SaveButton.IsEnabled = DeleteButton.IsEnabled = true; }
     }
 
@@ -64,7 +64,7 @@ public partial class MemoryEditor : Window
     private async void Save(object? sender, RoutedEventArgs e)
     {
         var data = Read();
-        if (data.Title.Length == 0) { Message.Text = "عنوان را وارد کنید."; return; }
+        if (data.Title.Length == 0) { Message.Text = UiLanguage.Get("EnterTitle"); return; }
         _saving = true;
         IsEnabled = false;
         try { await TimelineStore.Shared.EditAsync(_card.Key,_original,data); }
@@ -78,8 +78,8 @@ public partial class MemoryEditor : Window
         if (!_trash && !_confirmed)
         {
             _confirmed = true;
-            Message.Text = "خاطره از آرشیو و جستجو کنار می‌رود. فایل‌ها برای بازیابی باقی می‌مانند.";
-            DeleteButton.Content = "تأیید انتقال";
+            Message.Text = UiLanguage.Get("TrashHint");
+            DeleteButton.Content = UiLanguage.Get("Confirm");
             return;
         }
         try { await TimelineStore.Shared.TrashAsync(_card.Key,!_trash); Close(true); }

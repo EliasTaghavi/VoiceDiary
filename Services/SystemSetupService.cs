@@ -63,7 +63,7 @@ public class SystemSetupService
         }
         response.EnsureSuccessStatusCode();
         if ((int)response.StatusCode != 206) offset = 0;
-        else if (response.Content.Headers.ContentRange?.From != offset) throw new IOException("بازهٔ دانلود نامعتبر است.");
+        else if (response.Content.Headers.ContentRange?.From != offset) throw new IOException(UiLanguage.Get("InvalidRange"));
         var total = response.Content.Headers.ContentRange?.Length ?? (response.Content.Headers.ContentLength + offset);
         var current = offset;
         var last = -1;
@@ -81,7 +81,7 @@ public class SystemSetupService
             }
         }
         ct.ThrowIfCancellationRequested();
-        if (current == 0 || (total.HasValue && current != total)) throw new IOException("دانلود ناقص است.");
+        if (current == 0 || (total.HasValue && current != total)) throw new IOException(UiLanguage.Get("Incomplete"));
         File.Move(partial,destPath,true);
     }
 

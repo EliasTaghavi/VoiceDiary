@@ -6,12 +6,12 @@
         x:DataType="vm:MainWindowViewModel"
         Title="VoiceDiary"
         Width="1040" Height="760" MinWidth="720" MinHeight="540"
-        FontFamily="avares://VoiceDiary/Assets/Fonts#Vazirmatn"
+        FontFamily="{DynamicResource UI.Font}"
         WindowStartupLocation="CenterScreen">
 
     <Grid>
     <Grid x:Name="RootTabs" IsEnabled="False" ColumnDefinitions="*,200">
-        <Border Grid.Column="1" Background="#216798EE" Padding="12,24">
+        <Border Name="NavigationPane" Grid.Column="1" Background="#216798EE" Padding="12,24">
             <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,0,0,28">
                     <TextBlock Text="VoiceDiary" FontWeight="Bold" FontSize="24"/>
@@ -56,7 +56,7 @@
             <Border.Styles>
                 <Style Selector="Button">
                     <Setter Property="HorizontalAlignment" Value="Stretch"/>
-                    <Setter Property="HorizontalContentAlignment" Value="Right"/>
+                    <Setter Property="HorizontalContentAlignment" Value="{DynamicResource UI.Align}"/>
                     <Setter Property="Background" Value="Transparent"/>
                     <Setter Property="Padding" Value="14,12"/>
                     <Setter Property="CornerRadius" Value="8"/>
@@ -77,12 +77,12 @@
                                 <TextBlock Text="{Binding Description}" MaxWidth="142" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                             <Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !Busy}" Width="24" Height="24" Padding="5"
-                                    Background="Transparent" ToolTip.Tip="{Binding LastUpdate}" AutomationProperties.Name="تازه‌سازی آب‌وهوا">
+                                    Background="Transparent" ToolTip.Tip="{Binding LastUpdate}" AutomationProperties.Name="{DynamicResource UI.RefreshWeather}">
                                 <PathIcon Width="13" Height="13" Data="M20 3V10H13L16 7A7 7 0 1 0 19 14H22A10 10 0 1 1 18 5Z"/>
                             </Button>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" HorizontalAlignment="Right">
-                            <TextBlock Name="Greeting" Text="سلام" FontSize="30" FontWeight="Bold" HorizontalAlignment="Right"/>
+                        <StackPanel Grid.Column="1" HorizontalAlignment="{DynamicResource UI.Align}">
+                            <TextBlock Name="Greeting" Text="{DynamicResource UI.Hello}" FontSize="30" FontWeight="Bold" HorizontalAlignment="{DynamicResource UI.Align}"/>
                             <TextBlock Name="Today" Opacity="0.72"/>
                         </StackPanel>
                     </Grid>

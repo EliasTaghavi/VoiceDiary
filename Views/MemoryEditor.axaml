@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- x:Class="VoiceDiary.Views.MemoryEditor" Title="جزئیات خاطره" Width="650" Height="690" MinWidth="430" MinHeight="420"
- WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft" FontFamily="avares://Voicediary/Assets/Fonts#Vazirmatn">
+ x:Class="VoiceDiary.Views.MemoryEditor" Title="{DynamicResource UI.Details}" Width="650" Height="690" MinWidth="430" MinHeight="420"
+ WindowStartupLocation="CenterOwner" FlowDirection="{DynamicResource UI.Direction}" FontFamily="{DynamicResource UI.Font}">
  <Grid Margin="22" RowDefinitions="Auto,*,Auto,Auto">
   <TextBlock Name="When" FontSize="18" FontWeight="Bold" Margin="0,0,0,12"/>
   <ScrollViewer Grid.Row="1">
@@ -14,7 +14,7 @@
     <Button Name="Suggest" Content="{DynamicResource UI.Suggestatitlesummaryandtagslocally}" Click="Generate"/>
     <TextBlock Text="{DynamicResource UI.Label26}"/>
     <TextBox Name="Note" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="170"/>
-    <Expander Header="متن خام ضبط" HorizontalAlignment="Stretch">
+    <Expander Header="{DynamicResource UI.Raw}" HorizontalAlignment="Stretch">
      <SelectableTextBlock Name="Raw" TextWrapping="Wrap"/>
     </Expander>
    </StackPanel>

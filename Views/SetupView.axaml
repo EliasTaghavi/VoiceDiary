@@ -22,7 +22,7 @@
       <PathIcon Width="18" Height="18" Foreground="#0969ED" Data="M20 3V10H13L16 7A7 7 0 1 0 19 14H22A10 10 0 1 1 18 5Z"/>
      </StackPanel>
     </Button>
-    <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Right" Margin="12,0,0,0">
+    <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="{DynamicResource UI.Align}" Margin="12,0,0,0">
      <TextBlock Text="{DynamicResource UI.AImodels}" FontWeight="Bold" FontSize="27"/>
     </Viewbox>
    </Grid>
@@ -58,7 +58,7 @@
      </StackPanel>
     </Grid>
    </Border>
-   <WrapPanel IsEnabled="{Binding !Busy}" HorizontalAlignment="Right">
+   <WrapPanel IsEnabled="{Binding !Busy}" HorizontalAlignment="{DynamicResource UI.Align}">
     <Button Content="{DynamicResource UI.InstallHomebrew}" IsVisible="{Binding NeedsBrew}" Command="{Binding InstallCommand}" CommandParameter="brew"/>
     <Button Content="{DynamicResource UI.InstallFFmpeg}" IsVisible="{Binding NeedsAudio}" Command="{Binding InstallCommand}" CommandParameter="ffmpeg"/>
     <Button Content="{DynamicResource UI.StartOllama}" IsVisible="{Binding NeedsService}" Command="{Binding InstallCommand}" CommandParameter="ollama"/>
@@ -69,7 +69,7 @@
       <Border Classes="card" Margin="0,0,0,12" MinHeight="91">
        <Grid ColumnDefinitions="Auto,Auto,*,1,1.02*,Auto">
         <StackPanel VerticalAlignment="Center" Spacing="4">
-         <Button IsVisible="{Binding Ready}" Command="{Binding Owner.TestCommand}" CommandParameter="{Binding}" AutomationProperties.Name="آزمون مدل">
+         <Button IsVisible="{Binding Ready}" Command="{Binding Owner.TestCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{DynamicResource UI.TestModel}">
           <StackPanel Orientation="Horizontal" Spacing="8">
            <TextBlock Text="{DynamicResource UI.Test}"/>
            <PathIcon Width="12" Height="14" Foreground="#0969ED" Data="M0 0 L14 8 L0 16 Z"/>
@@ -79,7 +79,7 @@
         </StackPanel>
         <Grid Grid.Column="1" Width="38" VerticalAlignment="Center">
          <Path IsVisible="{Binding Ready}" Stroke="#15A34A" StrokeThickness="2" HorizontalAlignment="Center"
-           Data="M1 11 A10 10 0 1 0 21 11 A10 10 0 1 0 1 11 M6 11 L10 15 L16 8" ToolTip.Tip="نصب شده"/>
+           Data="M1 11 A10 10 0 1 0 21 11 A10 10 0 1 0 1 11 M6 11 L10 15 L16 8" ToolTip.Tip="{DynamicResource UI.Installed}"/>
          <TextBlock IsVisible="{Binding !Ready}" Text="—" HorizontalAlignment="Center"/>
         </Grid>
         <StackPanel Grid.Column="2" Margin="4,0,12,0" VerticalAlignment="Center" Spacing="4">
@@ -90,7 +90,7 @@
            </DataTemplate>
           </ComboBox.ItemTemplate>
          </ComboBox>
-         <TextBlock Text="{Binding Caption}" HorizontalAlignment="Right" FontSize="12" TextWrapping="Wrap" Foreground="#4085DF"/>
+         <TextBlock Text="{Binding Caption}" HorizontalAlignment="{DynamicResource UI.Align}" FontSize="12" TextWrapping="Wrap" Foreground="#4085DF"/>
         </StackPanel>
         <Border Grid.Column="3" Background="#42839AC0"/>
         <StackPanel Grid.Column="4" VerticalAlignment="Center" Margin="8,0,12,0" Spacing="4">
@@ -123,16 +123,16 @@
    <Border Classes="card">
     <StackPanel Spacing="8">
      <Grid ColumnDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding Job, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-      <Button Command="{Binding PauseCommand}" IsVisible="{Binding Downloading}" ToolTip.Tip="مکث" AutomationProperties.Name="مکث">
+      <Button Command="{Binding PauseCommand}" IsVisible="{Binding Downloading}" ToolTip.Tip="{DynamicResource UI.Pause}" AutomationProperties.Name="{DynamicResource UI.Pause}">
        <PathIcon Data="M1 1 H5 V16 H1 Z M10 1 H14 V16 H10 Z" Foreground="#0969ED" Width="14" Height="16"/>
       </Button>
       <Button Command="{Binding ResumeCommand}" IsVisible="{Binding Retry}" Content="{DynamicResource UI.Label36}"/>
       <TextBlock Grid.Column="1" IsVisible="{Binding !Unknown}" Text="{Binding Percent, StringFormat='{}{0}%'}" VerticalAlignment="Center" Margin="12,0"/>
-      <ProgressBar Grid.Column="2" Height="9" CornerRadius="5" IsIndeterminate="{Binding Unknown}" Value="{Binding Percent}" VerticalAlignment="Center" FlowDirection="RightToLeft"/>
+      <ProgressBar Grid.Column="2" Height="9" CornerRadius="5" IsIndeterminate="{Binding Unknown}" Value="{Binding Percent}" VerticalAlignment="Center" FlowDirection="{DynamicResource UI.Direction}"/>
       <TextBlock Grid.Column="3" Text="{Binding Job}" MaxWidth="195" TextTrimming="CharacterEllipsis" Margin="12,0,0,0" VerticalAlignment="Center"/>
      </Grid>
      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" TextAlignment="Right" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-     <TextBlock Text="{DynamicResource UI.Nodownloadsinprogress.}" HorizontalAlignment="Right" Opacity=".7" IsVisible="{Binding Job, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+     <TextBlock Text="{DynamicResource UI.Nodownloadsinprogress.}" HorizontalAlignment="{DynamicResource UI.Align}" Opacity=".7" IsVisible="{Binding Job, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
     </StackPanel>
    </Border>
   </StackPanel>

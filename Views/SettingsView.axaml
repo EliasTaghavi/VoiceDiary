@@ -21,7 +21,7 @@
   <Style Selector="TextBlock.section"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="20"/></Style>
   <Style Selector="Button.chosen"><Setter Property="Background" Value="#4168A9FF"/><Setter Property="BorderBrush" Value="#8076ADFF"/></Style>
   <Style Selector="UniformGrid Button"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="CornerRadius" Value="6"/></Style>
-  <Style Selector="Expander"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="FlowDirection" Value="RightToLeft"/></Style>
+  <Style Selector="Expander"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="FlowDirection" Value="{DynamicResource UI.Direction}"/></Style>
  </UserControl.Styles>
  <ScrollViewer>
   <StackPanel Margin="24,20" Spacing="10">

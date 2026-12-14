@@ -30,14 +30,14 @@ public class TranscriptionService
 
         if (!File.Exists(AppSettings.WhisperModelPath))
         {
-            LastError = $"فایل مدل پیدا نشد: {AppSettings.WhisperModelPath}";
+            LastError = $"{UiLanguage.Get("NoFile")}{AppSettings.WhisperModelPath}";
             return null;
         }
 
         var whisperPath = ResolveWhisperPath();
         if (whisperPath is null)
         {
-            LastError = "whisper-cli پیدا نشد. با «brew install whisper-cpp» نصبش کن.";
+            LastError = UiLanguage.Get("NoWhisper");
             return null;
         }
 
@@ -75,7 +75,7 @@ public class TranscriptionService
         }
         catch (Win32Exception ex)
         {
-            LastError = $"اجرای whisper-cli شکست خورد: {ex.Message}";
+            LastError = $"{UiLanguage.Get("WhisperError")}{ex.Message}";
             return null;
         }
     }

@@ -58,7 +58,7 @@ public class AudioRecorderService
         var ffmpegPath = ResolveFfmpegPath();
         if (ffmpegPath is null)
         {
-            errorMessage = "ffmpeg پیدا نشد. با «brew install ffmpeg» نصبش کن.";
+            errorMessage = UiLanguage.Get("NoFfmpeg");
             LastError = errorMessage;
             return false;
         }
@@ -95,7 +95,7 @@ public class AudioRecorderService
         }
         catch (Win32Exception ex)
         {
-            errorMessage = $"اجرای ffmpeg شکست خورد: {ex.Message}";
+            errorMessage = $"{UiLanguage.Get("FfmpegError")}{ex.Message}";
             LastError = errorMessage;
             return false;
         }

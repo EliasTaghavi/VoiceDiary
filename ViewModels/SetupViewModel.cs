@@ -17,7 +17,7 @@ public record ModelChoice(string Name,string Id,string Size,bool Installed,bool 
 public partial class ModelRow : ViewModelBase
 {
     public int Kind { get; }
-    public string Title { get; }
+    public string Title => UiLanguage.Get(Kind switch {0=>"SpeechToText",1=>"Languagemodel",_=>"Semanticsearch"});
     public string Engine { get; }
     public Geometry Icon { get; }
     public IBrush Tint { get; }
@@ -25,7 +25,7 @@ public partial class ModelRow : ViewModelBase
     public SetupViewModel Owner { get; }
     public ModelRow(SetupViewModel owner,int kind,string title,string engine,string icon,string tint,string color)
     {
-        Owner=owner; Kind=kind; Title=title; Engine=engine; Icon=Geometry.Parse(icon); Tint=Brush.Parse(tint); Color=Brush.Parse(color);
+        Owner=owner; Kind=kind;  Engine=engine; Icon=Geometry.Parse(icon); Tint=Brush.Parse(tint); Color=Brush.Parse(color);
     }
     [ObservableProperty] private ModelChoice[] _options = [];
     [ObservableProperty] private ModelChoice? _selected;
@@ -38,12 +38,13 @@ public partial class ModelRow : ViewModelBase
     partial void OnSelectedChanged(ModelChoice? value) => Describe();
     public void Describe()
     {
+        OnPropertyChanged(nameof(Title));
         if (Selected is not { } choice) return;
         var active = Canonical(choice.Id)==Canonical(Active);
         Ready = choice.Installed;
         CanApply = !Ready || !active;
-        Action = Ready ? "فعال‌سازی" : "نصب";
-        Caption = (choice.Recommended ? "پیشنهادی · " : "") + choice.Size + (active && Ready ? " · فعال" : "");
+        Action = Ready ? UiLanguage.Get("Activate") : UiLanguage.Get("Install");
+        Caption = (choice.Recommended ? UiLanguage.Get("Recommended") : "") + choice.Size + (active && Ready ? UiLanguage.Get("ActiveSuffix") : "");
     }
 }
 
@@ -59,7 +60,7 @@ public partial class SetupViewModel : ViewModelBase
     public ModelRow[] Rows { get; }
     [ObservableProperty] private string _cpu = "…";
     [ObservableProperty] private string _memory = "…";
-    [ObservableProperty] private string _service = "در حال بررسی";
+    [ObservableProperty] private string _service = UiLanguage.Get("Checking");
     [ObservableProperty] private bool _busy;
     [ObservableProperty] private bool _downloading;
     [ObservableProperty] private bool _retry;
@@ -72,7 +73,7 @@ public partial class SetupViewModel : ViewModelBase
     [ObservableProperty] private int _kind;
     [ObservableProperty] private int _percent;
     [ObservableProperty] private bool _unknown;
-    [ObservableProperty] private string _sidebar = "در حال بررسی مدل زبانی";
+    [ObservableProperty] private string _sidebar = UiLanguage.Get("CheckingModel");
 
     public SetupViewModel()
     {
@@ -84,6 +85,14 @@ public partial class SetupViewModel : ViewModelBase
         RefreshStatuses();
     }
 
+    public void Localize()
+    {
+        Sidebar=UiLanguage.Translate(Sidebar);
+        Message=UiLanguage.Translate(Message);
+        Service=UiLanguage.Translate(Service);
+        foreach (var row in Rows) row.Describe();
+    }
+
     public void RefreshStatuses() => _ = RefreshAsync();
     [RelayCommand] private async Task RefreshAsync()
     {
@@ -93,10 +102,10 @@ public partial class SetupViewModel : ViewModelBase
         try { models = await ModelManager.InstalledAsync(); } catch (Exception) { }
         if (revision!=_revision) return;
         (Cpu,_bytes)=hardware;
-        Memory = _bytes>0 ? $"{_bytes/1073741824d:0.#} GB" : "نامشخص";
+        Memory = _bytes>0 ? $"{_bytes/1073741824d:0.#} GB" : UiLanguage.Get("Unknown");
         _online = models!=null;
         _installed = models ?? new();
-        Service = _online ? "فعال" : "در دسترس نیست";
+        Service = _online ? UiLanguage.Get("Running") : UiLanguage.Get("Offline");
         NeedsBrew = OperatingSystem.IsMacOS() && !_setup.IsHomebrewInstalled();
         NeedsAudio = !_setup.IsCommandInstalled("ffmpeg");
         NeedsService = !_online;
@@ -122,13 +131,13 @@ public partial class SetupViewModel : ViewModelBase
             {
                 choices.AddRange(_installed.Select(m=>new ModelChoice(m.Key,m.Key,Size(m.Value),true)));
                 if (choices.All(x=>ModelRow.Canonical(x.Id)!=ModelRow.Canonical(active)))
-                    choices.Insert(0,new(active,active,_online?"نصب نشده":"سرویس خاموش",false));
+                    choices.Insert(0,new(active,active,_online?UiLanguage.Get("NotInstalled"):UiLanguage.Get("ServiceOff"),false));
             }
             row.Options=choices.ToArray();
             row.Selected=choices.FirstOrDefault(x=>ModelRow.Canonical(x.Id)==ModelRow.Canonical(active)) ?? choices.First();
             row.Describe();
         }
-        Sidebar = Rows[1].Ready ? "🟢 مدل زبانی آماده است" : "مدل زبانی در دسترس نیست";
+        Sidebar = Rows[1].Ready ? UiLanguage.Get("Ready") : UiLanguage.Get("Unavailable");
     }
 
     private static string Size(long n) => n>=1073741824 ? $"{n/1073741824d:0.##} GB" : $"{n/1048576d:0.#} MB";
@@ -144,27 +153,27 @@ public partial class SetupViewModel : ViewModelBase
         if(Busy || row.Selected is not { } choice) return;
         if(!choice.Installed) { await DownloadAsync(row.Kind,choice.Id); return; }
         Busy=true;
-        Message="در حال بررسی سازگاری مدل…";
+        Message=UiLanguage.Get("Compatibility");
         try { await ModelManager.TestAsync(row.Kind,choice.Id); }
-        catch(Exception ex) { Message="مدل فعال نشد. "+ex.Message; return; }
+        catch(Exception ex) { Message=UiLanguage.Get("NotActive")+ex.Message; return; }
         finally { Busy=false; }
         Activate(row.Kind,choice.Id);
         row.Describe();
-        Message = "مدل فعال شد.";
-        if(row.Kind==1) Sidebar="🟢 مدل زبانی آماده است";
+        Message = UiLanguage.Get("Activated");
+        if(row.Kind==1) Sidebar=UiLanguage.Get("Ready");
     }
 
     [RelayCommand] private async Task TestAsync(ModelRow row)
     {
         if(Busy || row.Selected is not {Installed:true} choice) return;
         Busy=true;
-        Message="در حال آزمون " + choice.Name + "…";
+        Message=UiLanguage.Get("Testing") + choice.Name + "…";
         try
         {
             await ModelManager.TestAsync(row.Kind,choice.Id);
-            Message="آزمون موفق بود · " + choice.Name;
+            Message=UiLanguage.Get("TestPass") + choice.Name;
         }
-        catch(Exception ex) { Message="آزمون ناموفق بود · "+ex.Message; }
+        catch(Exception ex) { Message=UiLanguage.Get("TestFail")+ex.Message; }
         finally { Busy=false; }
     }
 
@@ -173,7 +182,7 @@ public partial class SetupViewModel : ViewModelBase
     [RelayCommand] private async Task AddAsync()
     {
         var name=Custom.Trim();
-        if(string.IsNullOrWhiteSpace(name) || name.Any(char.IsWhiteSpace)) { Message="نام مدل را وارد کنید."; return; }
+        if(string.IsNullOrWhiteSpace(name) || name.Any(char.IsWhiteSpace)) { Message=UiLanguage.Get("EnterModel"); return; }
         await DownloadAsync(Kind+1,name);
     }
 
@@ -193,7 +202,7 @@ public partial class SetupViewModel : ViewModelBase
         using var transfer = new CancellationTokenSource();
         _transfer=transfer;
         Job=kind==0 ? Path.GetFileName(id) : id;
-        Progress(-1,"در حال آماده‌سازی…");
+        Progress(-1,UiLanguage.Get("Preparing"));
         var log = new Progress<string>(s=> { if (_transfer==transfer && !Downloading) Message=s; });
         try
         {
@@ -205,7 +214,7 @@ public partial class SetupViewModel : ViewModelBase
                     var model=WhisperModels.All.First(m=>m.FileName==Path.GetFileName(id));
                     Downloading=true;
                     await _setup.DownloadFileAsync(model.Url,id,new Progress<int>(n=>{
-                        if (_transfer==transfer && Downloading) Progress(n,"دریافت مدل Whisper");
+                        if (_transfer==transfer && Downloading) Progress(n,UiLanguage.Get("Downloading"));
                     }),transfer.Token);
                 }
             }
@@ -217,13 +226,13 @@ public partial class SetupViewModel : ViewModelBase
             }
             transfer.Token.ThrowIfCancellationRequested();
             Downloading=false;
-            Progress(100,"دانلود کامل شد. در حال آزمون…");
+            Progress(100,UiLanguage.Get("TestingDownload"));
             await ModelManager.TestAsync(kind,id);
             Activate(kind,id);
-            Message="مدل نصب، آزمایش و فعال شد.";
+            Message=UiLanguage.Get("Completed");
             _pending=null;
         }
-        catch(OperationCanceledException) when(transfer.IsCancellationRequested) { Retry=true; Message="دانلود متوقف شد."; }
+        catch(OperationCanceledException) when(transfer.IsCancellationRequested) { Retry=true; Message=UiLanguage.Get("Stopped"); }
         catch(Exception ex) { Retry=true; Message=ex.Message; }
         finally
         {
@@ -243,7 +252,7 @@ public partial class SetupViewModel : ViewModelBase
             try { await ModelManager.InstalledAsync(); return; }
             catch(HttpRequestException) { await Task.Delay(500); }
         }
-        throw new IOException("سرویس Ollama آماده نشد.");
+        throw new IOException(UiLanguage.Get("NoOllama"));
     }
 
     [RelayCommand] private async Task InstallAsync(string package)
@@ -256,7 +265,7 @@ public partial class SetupViewModel : ViewModelBase
             if(package=="brew")
             {
                 _setup.OpenTerminalWithHomebrewInstall();
-                Message="پس از نصب، بررسی وضعیت را بزنید.";
+                Message=UiLanguage.Get("Brew");
             }
             else if(package=="ollama") await StartServiceAsync(log);
             else await _setup.RunBrewInstallAsync("ffmpeg",log);

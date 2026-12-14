@@ -17,7 +17,7 @@ public class DiaryAnswerService
         "تو دستیار دفترچه خاطرات شخصی کاربر هستی. فقط بر اساس یادداشت‌های داده‌شده به سؤال پاسخ بده. " +
         "اگر پاسخ در یادداشت‌ها نیست، صریحاً بگو که پیدا نکردی و حدس نزن. " +
         "هر جا لازم است تاریخ یادداشت مربوط را دقیقاً به همان صورتی که در برچسب یادداشت آمده ذکر کن. " +
-        "اعداد و اسامی را عیناً از متن بیاور. پاسخ کوتاه، دقیق و به فارسی باشد.";
+        "اعداد و اسامی را عیناً از متن بیاور. پاسخ کوتاه، دقیق و به زبان سؤال کاربر باشد، حتی اگر زبان یادداشت متفاوت است.";
 
     private readonly OllamaService _ollama;
 
@@ -41,7 +41,9 @@ public class DiaryAnswerService
         prompt.AppendLine();
         prompt.AppendLine($"سؤال: {question}");
 
-        var answer = await _ollama.GenerateAsync(SystemPrompt, prompt.ToString(), ct);
+        var instruction = question.Any(c => c >= 'آ' && c <= 'ی')
+            ? SystemPrompt : "Answer in English using only the supplied diary entries, even if they are in Persian. Be concise. Preserve names, numbers and dates. If the answer is missing, say so.";
+        var answer = await _ollama.GenerateAsync(instruction, prompt.ToString(), ct);
         LastError = _ollama.LastError;
         return answer;
     }

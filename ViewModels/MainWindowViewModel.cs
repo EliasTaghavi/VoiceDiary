@@ -30,7 +30,7 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [ObservableProperty]
-    private string _statusText = "نگه دارید تا ضبط شود";
+    private string _statusText = UiLanguage.Get("Hold");
 
     [ObservableProperty]
     private bool _isRecording;
@@ -53,7 +53,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public bool CanHoldRecord => !IsProcessing && !IsManualSession;
     public bool CanToggleRecord => !IsProcessing && (!IsRecording || IsManualSession);
     public bool CanFinishRecord => !IsProcessing && IsManualSession;
-    public string ToggleRecordingLabel => !IsManualSession ? "●  شروع ضبط" : IsPaused ? "▶ ادامه ضبط" : "⏸ مکث ضبط";
+    public string ToggleRecordingLabel => !IsManualSession ? UiLanguage.Get("Record") : IsPaused ? UiLanguage.Get("Resume") : UiLanguage.Get("PauseRecording");
 
     partial void OnIsRecordingChanged(bool value) => OnPropertyChanged(nameof(CanToggleRecord));
     partial void OnIsManualSessionChanged(bool value) => OnPropertyChanged(nameof(ToggleRecordingLabel));
@@ -65,11 +65,11 @@ public partial class MainWindowViewModel : ViewModelBase
         if (_recorder.StartRecording(out var error))
         {
             IsRecording = true;
-            StatusText = "در حال ضبط...";
+            StatusText = UiLanguage.Get("RecordingNow");
         }
         else
         {
-            StatusText = $"خطا: {error}";
+            StatusText = $"{UiLanguage.Get("Error")}{error}";
         }
     }
 
@@ -85,7 +85,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 var ok = await _recorder.PauseRecordingAsync();
                 IsRecording = false;
                 IsPaused = true;
-                StatusText = ok ? "ضبط در مکث است — ادامه دهید یا پایان ضبط را بزنید" : $"خطای ضبط: {_recorder.LastError}";
+                StatusText = ok ? UiLanguage.Get("Paused") : $"{UiLanguage.Get("RecordError")}{_recorder.LastError}";
             }
             finally { IsProcessing = false; }
             return;
@@ -96,9 +96,9 @@ public partial class MainWindowViewModel : ViewModelBase
             IsManualSession = true;
             IsPaused = false;
             IsRecording = true;
-            StatusText = "در حال ضبط — برای مکث دوباره کلیک کنید";
+            StatusText = UiLanguage.Get("RecordingHint");
         }
-        else StatusText = $"خطا: {error}";
+        else StatusText = $"{UiLanguage.Get("Error")}{error}";
     }
 
     [RelayCommand]
@@ -119,14 +119,14 @@ public partial class MainWindowViewModel : ViewModelBase
         IsProcessing = true;
         try
         {
-            StatusText = "در حال پایان ضبط...";
+            StatusText = UiLanguage.Get("Stopping");
             var wavPath = await _recorder.StopRecordingAsync();
             IsRecording = false;
             IsManualSession = false;
             IsPaused = false;
             if (wavPath is null)
             {
-                StatusText = $"ضبط ناموفق. جزئیات:\n{_recorder.LastError}";
+                StatusText = $"{UiLanguage.Get("RecordingFailed")}\n{_recorder.LastError}";
                 return;
             }
             var sky = SettingsViewModel.Weather.Enabled && !AppSettings.Options.SkipWeatherHistory ? SettingsViewModel.Weather.Snapshot : null;
@@ -140,7 +140,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            StatusText = $"خطا: {ex.Message}";
+            StatusText = $"{UiLanguage.Get("Error")}{ex.Message}";
         }
         finally
         {
@@ -149,6 +149,12 @@ public partial class MainWindowViewModel : ViewModelBase
             IsPaused = false;
             IsProcessing = false;
         }
+    }
+
+    public void Localize()
+    {
+        StatusText = UiLanguage.Translate(StatusText);
+        OnPropertyChanged(nameof(ToggleRecordingLabel));
     }
 
     public event Action? MetadataChanged;
@@ -174,16 +180,16 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private async Task ProcessRecordingAsync(string wavPath)
     {
-        StatusText = "در حال تبدیل به متن...";
+        StatusText = UiLanguage.Get("Transcribing");
         var mdPath = await _transcriber.TranscribeToMarkdownAsync(wavPath);
 
         if (mdPath is null)
         {
-            StatusText = $"تبدیل به متن ناموفق:\n{_transcriber.LastError}";
+            StatusText = $"{UiLanguage.Get("TranscriptionFailed")}\n{_transcriber.LastError}";
             return;
         }
 
-        StatusText = "در حال فرمت‌دهی با LLM...";
+        StatusText = UiLanguage.Get("Formatting");
         var rawText = await File.ReadAllTextAsync(mdPath);
         var formatted = await _ollama.FormatAsMarkdownAsync(rawText);
 
@@ -191,15 +197,15 @@ public partial class MainWindowViewModel : ViewModelBase
             await File.WriteAllTextAsync(mdPath, formatted);
 
         var resultMessage = formatted is null
-            ? $"فرمت‌دهی ناموفق (متن خام ذخیره شد):\n{_ollama.LastError}"
-            : $"ذخیره شد: {Path.GetFileName(mdPath)}";
+            ? $"{UiLanguage.Get("FormatFailed")}\n{_ollama.LastError}"
+            : $"{UiLanguage.Get("Saved")}{Path.GetFileName(mdPath)}";
 
-        StatusText = "در حال آماده‌سازی برای جستجو...";
+        StatusText = UiLanguage.Get("Indexing");
         var entry = TimelineStore.Shared.Entry(Path.GetFileNameWithoutExtension(wavPath));
         var indexed = entry is not null && await _index.IndexEntryAsync(entry);
 
         StatusText = indexed
             ? resultMessage
-            : $"{resultMessage}\n(ایندکس جستجو انجام نشد: {_index.LastError ?? "خاطره پیدا نشد"})";
+            : $"{resultMessage}\n({UiLanguage.Get("NotIndexed")}{_index.LastError ?? UiLanguage.Get("NotFound")})";
     }
 }

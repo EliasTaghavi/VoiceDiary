@@ -22,8 +22,25 @@ public partial class MainWindow : Window
         if (!english)
             Credit.Parent!.SetValue(FlowDirectionProperty, FlowDirection.RightToLeft);
 
+        ApplyLanguage();
+        UiLanguage.Changed += ApplyLanguage;
+        Closed += (_,_) => UiLanguage.Changed -= ApplyLanguage;
         Opened += ShowIntro;
         Opened += StartDashboard;
+    }
+
+    private void ApplyLanguage()
+    {
+        var en = AppSettings.UseEnglish;
+        RootTabs.ColumnDefinitions = new ColumnDefinitions(en ? "200,*" : "*,200");
+        Grid.SetColumn(NavigationPane,en ? 0 : 1);
+        Grid.SetColumn(Pages,en ? 1 : 0);
+        if (DataContext is not MainWindowViewModel vm) return;
+        vm.Localize();
+        vm.ArchiveViewModel.Localize();
+        vm.SearchViewModel.StatusText = UiLanguage.Translate(vm.SearchViewModel.StatusText);
+        vm.SetupViewModel.Localize();
+        RefreshHome();
     }
 
     private void ShowIntro(object? sender, EventArgs args)

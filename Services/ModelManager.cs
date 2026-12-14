@@ -68,7 +68,7 @@ public static class ModelManager
                 item.TryGetProperty("completed",out var done) ? (int)(100d*done.GetInt64()/total.GetInt64()) : -1;
             progress(percent,status);
         }
-        throw new IOException("ارتباط با Ollama پیش از پایان دانلود قطع شد.");
+        throw new IOException(UiLanguage.Get("Disconnected"));
     }
 
     public static async Task TestAsync(int kind,string name)

@@ -31,6 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Resources/*.json" LogicalName="VoiceDiary.%(Filename).json"/>
     <AvaloniaResource Include="Assets\Fonts\**" />
   </ItemGroup>
 

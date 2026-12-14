@@ -56,7 +56,7 @@ public partial class SearchView : UserControl
     private async void CopyAnswer(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not SearchViewModel vm || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
-        try { await clipboard.SetTextAsync(vm.AnswerText); vm.StatusText = "پاسخ کپی شد."; }
+        try { await clipboard.SetTextAsync(vm.AnswerText); vm.StatusText = UiLanguage.Get("Copied"); }
         catch (Exception ex) { vm.StatusText = ex.Message; }
     }
 

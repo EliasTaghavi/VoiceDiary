@@ -15,6 +15,10 @@ public record SearchPeriod(DateTime? Start, DateTime? End, bool Latest, string T
     public static SearchPeriod Parse(string query, DateTime today)
     {
         var text = TextNormalizer.NormalizeForSearch(query);
+        foreach (var (en,fa) in new[] { ("last time","آخرین بار"), ("last week","هفته گذشته"),
+            ("this week","این هفته"), ("last month","ماه گذشته"), ("this month","این ماه"),
+            ("last year","پارسال"), ("this year","امسال"), ("today","امروز"), ("yesterday","دیروز") })
+            text = System.Text.RegularExpressions.Regex.Replace(text,@"\b"+en+@"\b",fa);
         var latest = text.Contains("آخرین بار") || text.Contains("آخرین دفعه");
         text = text.Replace("آخرین بار","").Replace("آخرین دفعه","");
         var saturday = today.Date.AddDays(-((int)today.DayOfWeek + 1)%7);
