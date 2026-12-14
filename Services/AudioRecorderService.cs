@@ -19,6 +19,7 @@ public class AudioRecorderService
         "ffmpeg",                     // fallback: امید به PATH
     };
 
+    public volatile float Level;
     private Process? _ffmpeg;
     private string? _currentPath;
     private string? _sessionPath;
@@ -68,7 +69,7 @@ public class AudioRecorderService
                 StartInfo = new ProcessStartInfo
                 {
                     FileName = ffmpegPath,
-                    Arguments = BuildFfmpegArgs(_currentPath),
+                    Arguments = BuildFfmpegArgs(_currentPath).Replace("-ar 16000", "-af astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.Peak_level -ar 16000"),
                     RedirectStandardInput = true,
                     RedirectStandardError = true,
                     UseShellExecute = false,
@@ -78,7 +79,13 @@ public class AudioRecorderService
 
             _ffmpeg.ErrorDataReceived += (_, e) =>
             {
-                if (e.Data is not null) _log.AppendLine(e.Data);
+                if (e.Data is not string line) return;
+                if (line.Contains("Peak_level="))
+                {
+                    float.TryParse(line[(line.LastIndexOf('=') + 1)..], System.Globalization.CultureInfo.InvariantCulture, out var db);
+                    Level = line.EndsWith("-inf") ? 0 : Math.Clamp((db + 60) / 60, 0, 1);
+                }
+                else if (!line.Contains("Parsed_ametadata") && _log.Length < 8192) _log.AppendLine(line);
             };
 
             _ffmpeg.Start();

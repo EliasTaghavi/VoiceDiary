@@ -4,8 +4,10 @@
              x:Class="VoiceDiary.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
+    <ScrollViewer>
     <StackPanel Margin="20" Spacing="16">
 
+        <TextBox Text="{Binding DisplayName}" PlaceholderText="نام برای خوشامدگویی (اختیاری)"/>
         <TextBlock Text="تم ظاهری" FontWeight="Bold" FontSize="15" />
 
         <ComboBox ItemsSource="{Binding ThemeOptions}"
@@ -19,8 +21,26 @@
             </ComboBox.ItemTemplate>
         </ComboBox>
 
-        <!-- تنظیمات بعدی همین‌جا اضافه می‌شن -->
+        <TextBlock Text="زبان صفحهٔ شروع / Startup language" FontWeight="Bold" />
+        <ComboBox SelectedIndex="{Binding LanguageIndex, Mode=TwoWay}" MinWidth="220">
+            <ComboBoxItem Content="فارسی" />
+            <ComboBoxItem Content="English" />
+        </ComboBox>
 
+        <StackPanel DataContext="{Binding Weather}" x:DataType="vm:WeatherViewModel" Spacing="10" FlowDirection="RightToLeft">
+            <TextBlock Text="آب‌وهوا" FontSize="20" FontWeight="Bold"/>
+            <TextBlock TextWrapping="Wrap" Text="شهر یا موقعیت تقریبی روی این دستگاه ذخیره می‌شود. هر ساعت مختصات تقریبی به Open-Meteo فرستاده می‌شود. تشخیص شهر از IP با ipwho.is فقط با انتخاب شما انجام می‌شود و ممکن است با VPN دقیق نباشد."/>
+            <TextBox Text="{Binding City}" PlaceholderText="نام شهر" IsEnabled="{Binding !Busy}"/>
+            <WrapPanel>
+                <Button Content="ذخیره شهر" Command="{Binding SaveCityCommand}" IsEnabled="{Binding !Busy}" Margin="4"/>
+                <Button Content="اجازهٔ تشخیص با IP" Command="{Binding LocateCommand}" IsEnabled="{Binding !Busy}" Margin="4"/>
+                <Button Content="خاموش و پاک کردن" Command="{Binding DisableCommand}" Margin="4"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding Description}"/>
+            <TextBlock Text="{Binding LastUpdate}"/>
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+        </StackPanel>
     </StackPanel>
+    </ScrollViewer>
 
 </UserControl>

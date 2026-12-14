@@ -1,3 +1,8 @@
+using System;
+using System.Diagnostics;
+using Avalonia.Media;
+using Avalonia.Threading;
+using VoiceDiary.Services;
 using Avalonia.Controls;
 using Avalonia.Input;
 using VoiceDiary.ViewModels;
@@ -6,7 +11,41 @@ namespace VoiceDiary.Views;
 
 public partial class MainWindow : Window
 {
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+        var english = AppSettings.UseEnglish;
+        Slogan.Text = english
+            ? "A lifetime of memories.\nPrivately remembered by AI."
+            : "یک عمر خاطره\nدر حافظه خصوصی هوش مصنوعی";
+        Credit.Text = english ? "Made in Iran with" : "ساخته شده در ایران با";
+        if (!english)
+            Credit.Parent!.SetValue(FlowDirectionProperty, FlowDirection.RightToLeft);
+
+        Opened += ShowIntro;
+        Opened += StartDashboard;
+    }
+
+    private void ShowIntro(object? sender, EventArgs args)
+    {
+        Opened -= ShowIntro;
+        var elapsed = Stopwatch.StartNew();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        Closed += (_, _) => timer.Stop();
+        timer.Tick += (_, _) =>
+        {
+            var ms = elapsed.Elapsed.TotalMilliseconds;
+            Brand.Opacity = Math.Clamp(ms / 300, 0, 1);
+            Slogan.Opacity = Math.Clamp((ms - 300) / 300, 0, 1);
+            if (ms < 2000) return;
+            RootTabs.IsEnabled = true;
+            Splash.Opacity = Math.Clamp((2350 - ms) / 350, 0, 1);
+            if (ms < 2350) return;
+            timer.Stop();
+            Splash.IsVisible = false;
+        };
+        timer.Start();
+    }
 
     private void OnRecordPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -33,23 +72,4 @@ public partial class MainWindow : Window
             vm.StopRecordingCommand.Execute(null);
     }
 
-    private void OnTabSelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        // SelectionChanged کنترل‌های داخلی (مثل ComboBox) هم تا اینجا بالا می‌آید؛ فقط تعویض تب را می‌خواهیم
-        if (!ReferenceEquals(e.Source, sender)) return;
-        if (sender is not TabControl tabs || DataContext is not MainWindowViewModel vm) return;
-
-        switch ((tabs.SelectedItem as TabItem)?.Tag as string)
-        {
-            case "archive":
-                vm.ArchiveViewModel.Refresh();
-                break;
-            case "search":
-                _ = vm.SearchViewModel.SyncIndexAsync();
-                break;
-            case "setup":
-                vm.SetupViewModel.RefreshStatuses();
-                break;
-        }
-    }
 }

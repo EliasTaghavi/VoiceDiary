@@ -11,6 +11,7 @@ namespace VoiceDiary.ViewModels;
 public partial class MainWindowViewModel : ViewModelBase
 {
     private readonly AudioRecorderService _recorder = new();
+    public float Level => _recorder.Level;
     private readonly TranscriptionService _transcriber = new();
     private readonly OllamaService _ollama = new();
 
@@ -29,7 +30,7 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [ObservableProperty]
-    private string _statusText = "آماده — دکمه را نگه دارید تا ضبط شروع شود";
+    private string _statusText = "نگه دارید تا ضبط شود";
 
     [ObservableProperty]
     private bool _isRecording;
@@ -52,7 +53,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public bool CanHoldRecord => !IsProcessing && !IsManualSession;
     public bool CanToggleRecord => !IsProcessing && (!IsRecording || IsManualSession);
     public bool CanFinishRecord => !IsProcessing && IsManualSession;
-    public string ToggleRecordingLabel => !IsManualSession ? "⏺ شروع ضبط" : IsPaused ? "▶ ادامه ضبط" : "⏸ مکث ضبط";
+    public string ToggleRecordingLabel => !IsManualSession ? "●  شروع ضبط" : IsPaused ? "▶ ادامه ضبط" : "⏸ مکث ضبط";
 
     partial void OnIsRecordingChanged(bool value) => OnPropertyChanged(nameof(CanToggleRecord));
     partial void OnIsManualSessionChanged(bool value) => OnPropertyChanged(nameof(ToggleRecordingLabel));

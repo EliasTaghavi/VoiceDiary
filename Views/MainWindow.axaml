@@ -4,65 +4,160 @@
         xmlns:views="using:VoiceDiary.Views"
         x:Class="VoiceDiary.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="دفترچه خاطرات صوتی"
-        Width="480" Height="520"
+        Title="VoiceDiary"
+        Width="1040" Height="760" MinWidth="720" MinHeight="540"
         FontFamily="avares://VoiceDiary/Assets/Fonts#Vazirmatn"
         WindowStartupLocation="CenterScreen">
 
-    <TabControl x:Name="RootTabs" SelectionChanged="OnTabSelectionChanged">
-
-        <TabItem Header="ضبط جدید" Tag="record">
-            <StackPanel VerticalAlignment="Center"
-                        HorizontalAlignment="Center"
-                        Spacing="20"
-                        Margin="20">
-
-                <TextBlock Text="{Binding StatusText}"
-                            HorizontalAlignment="Center"
-                            FontSize="16"
-                            TextWrapping="Wrap" />
-
-                <Border IsEnabled="{Binding CanHoldRecord}" Background="#3478F6"
-                        CornerRadius="10"
-                        Padding="24,14"
-                        Cursor="Hand"
-                        HorizontalAlignment="Center"
-                        PointerPressed="OnRecordPressed"
-                        PointerReleased="OnRecordReleased"
-                        PointerCaptureLost="OnRecordCaptureLost">
-                    <TextBlock Text="🎙️ نگه دارید برای ضبط"
-                                Foreground="White"
-                                FontSize="15" />
-                </Border>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
-                    <Button Content="{Binding ToggleRecordingLabel}"
-                            Command="{Binding ToggleRecordingCommand}"
-                            IsEnabled="{Binding CanToggleRecord}" />
-                    <Button Content="⏹ پایان ضبط"
-                            Command="{Binding FinishRecordingCommand}"
-                            IsEnabled="{Binding CanFinishRecord}" />
+    <Grid>
+    <Grid x:Name="RootTabs" IsEnabled="False" ColumnDefinitions="*,200">
+        <Border Grid.Column="1" Background="#216798EE" Padding="12,24">
+            <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,0,0,28">
+                    <TextBlock Text="VoiceDiary" FontWeight="Bold" FontSize="24"/>
+                    <Path Stroke="#0769EF" StrokeThickness="4" Data="M2 12V20 M9 5V27 M16 0V32 M23 6V26 M30 12V20"/>
                 </StackPanel>
-                <TextBlock Text="در حالت کلیکی، مکث و ادامه با همان دکمه است؛ پایان ضبط، تبدیل به متن را آغاز می‌کند."
-                           TextWrapping="Wrap" FontSize="12" MaxWidth="380" />
+                <StackPanel Grid.Row="1" Spacing="8">
+                    <Button Name="HomeButton" Tag="0" Click="Navigate">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="خانه" VerticalAlignment="Center"/>
+                            <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M3 10 L12 2 21 10 V21 H15 V14 H9 V21 H3 Z"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Name="ArchiveButton" Tag="1" Click="Navigate">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="خط زمان" VerticalAlignment="Center"/>
+                            <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M2 4 V10 H8 M3 9 A9 9 0 1 1 3 16 M12 7 V12 L16 14"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Tag="2" Click="Navigate">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="جستجوی هوشمند" VerticalAlignment="Center"/>
+                            <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M17 10 A7 7 0 1 1 3 10 A7 7 0 1 1 17 10 M15 15 L22 22"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Grid.Row="3" Spacing="8">
+                    <Button Tag="3" Click="Navigate">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="مدل‌ها" VerticalAlignment="Center"/>
+                            <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M5 5 H19 V19 H5 Z M9 9 H15 V15 H9 Z M8 1 V5 M8 19 V23 M1 8 H5 M19 8 H23 M12 1 V5 M12 19 V23 M1 12 H5 M19 12 H23 M16 1 V5 M16 19 V23 M1 16 H5 M19 16 H23"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Tag="4" Click="Navigate">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="تنظیمات" VerticalAlignment="Center"/>
+                            <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M10 2 H14 L15 5 18 6 21 6 23 10 20 12 21 15 22 17 19 21 16 20 14 22 H10 L8 20 5 21 2 17 3 15 4 12 1 10 3 6 6 6 9 5 Z M16 12 A4 4 0 1 1 8 12 A4 4 0 1 1 16 12"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <TextBlock Grid.Row="4" Name="AiStatus" FontSize="12" HorizontalAlignment="Center" Margin="0,20,0,0"/>
+            </Grid>
+            <Border.Styles>
+                <Style Selector="Button">
+                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Right"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Padding" Value="14,12"/>
+                    <Setter Property="CornerRadius" Value="8"/>
+                    <Setter Property="FontSize" Value="16"/>
+                </Style>
+                <Style Selector="Button.selected"><Setter Property="BorderBrush" Value="#096AF4"/><Setter Property="BorderThickness" Value="0,0,3,0"/><Setter Property="Background" Value="#306098FF"/></Style>
+            </Border.Styles>
+        </Border>
+        <Grid Name="Pages">
+            <ScrollViewer>
+                <StackPanel Margin="24" Spacing="16">
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel DataContext="{Binding SettingsViewModel.Weather}" x:DataType="vm:WeatherViewModel"
+                                    Orientation="Horizontal" Spacing="8" IsVisible="{Binding Enabled}" VerticalAlignment="Center">
+                            <views:WeatherIcon Name="Sky" Width="62" Height="60"/>
+                            <StackPanel VerticalAlignment="Center" ToolTip.Tip="{Binding LastUpdate}">
+                                <TextBlock Text="{Binding Temperature}" FontWeight="Bold" FontSize="24"/>
+                                <TextBlock Text="{Binding Description}" MaxWidth="142" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !Busy}" Width="24" Height="24" Padding="5"
+                                    Background="Transparent" ToolTip.Tip="{Binding LastUpdate}" AutomationProperties.Name="تازه‌سازی آب‌وهوا">
+                                <PathIcon Width="13" Height="13" Data="M20 3V10H13L16 7A7 7 0 1 0 19 14H22A10 10 0 1 1 18 5Z"/>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                            <TextBlock Name="Greeting" Text="سلام" FontSize="30" FontWeight="Bold" HorizontalAlignment="Right"/>
+                            <TextBlock Name="Today" Opacity="0.72"/>
+                        </StackPanel>
+                    </Grid>
+                    <Border CornerRadius="18" Padding="16,22">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                <GradientStop Color="#2564BCFF" Offset="0"/>
+                                <GradientStop Color="#238575F8" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel Spacing="10">
+                            <Grid Height="126">
+                                <UniformGrid Name="Wave" Rows="1" MaxWidth="620" Margin="10,0"/>
+                                <Border Background="#4582BAFF" CornerRadius="64" Width="126" Height="126" Padding="10">
+                                    <Border Name="Mic" Background="#0866E9" CornerRadius="55" Cursor="Hand"
+                                        IsEnabled="{Binding CanHoldRecord}" PointerPressed="OnRecordPressed"
+                                        PointerReleased="OnRecordReleased" PointerCaptureLost="OnRecordCaptureLost">
+                                        <Path HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="White" StrokeThickness="4"
+                                            Data="M14,10 A9,9 0 0 1 32,10 L32,28 A9,9 0 0 1 14,28 Z M5,24 L5,28 A18,18 0 0 0 41,28 L41,24 M23,46 V55 M13,55 H33"/>
+                                    </Border>
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="{Binding StatusText}" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="65"/>
+                            <TextBlock Name="Clock" Text="00:00:00" FontSize="31" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
+                                <Button Content="■  پایان ضبط" Command="{Binding FinishRecordingCommand}" IsEnabled="{Binding CanFinishRecord}" Padding="24,10"/>
+                                <Button Content="{Binding ToggleRecordingLabel}" Command="{Binding ToggleRecordingCommand}" IsEnabled="{Binding CanToggleRecord}" Background="#0967E7" Foreground="White" Padding="24,10"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Grid>
+                        <Button Tag="1" Click="Navigate" Foreground="#176AE4" Content="مشاهده همه" Background="Transparent"/>
+                        <TextBlock HorizontalAlignment="Right" Text="خاطرات اخیر" FontWeight="Bold" FontSize="21"/>
+                    </Grid>
+                    <StackPanel Name="Recent" Spacing="6"/>
+                </StackPanel>
+            </ScrollViewer>
+            <views:ArchiveView IsVisible="False" DataContext="{Binding ArchiveViewModel}"/>
+            <views:SearchView IsVisible="False" DataContext="{Binding SearchViewModel}"/>
+            <views:SetupView IsVisible="False" DataContext="{Binding SetupViewModel}"/>
+            <views:SettingsView IsVisible="False" DataContext="{Binding SettingsViewModel}"/>
+        </Grid>
+    </Grid>
+    <Grid x:Name="Splash" RowDefinitions="*,Auto,*">
+        <Grid.Background>
+            <RadialGradientBrush RadiusX="80%" RadiusY="80%">
+                <GradientStop Offset="0" Color="White"/>
+                <GradientStop Offset="1" Color="#DFECFF"/>
+            </RadialGradientBrush>
+        </Grid.Background>
+        <Viewbox Grid.RowSpan="3" Stretch="Fill" IsHitTestVisible="False">
+            <Canvas Width="900" Height="600">
+                <Path Fill="#453DAFFF" Data="M0,400 C310,610 430,630 900,490 L900,600 L0,600 Z"/>
+                <Path Fill="#356E75FF" Data="M0,520 C520,450 380,790 900,365 L900,600 L0,600 Z"/>
+                <Path Fill="#65FFFFFF" Data="M0,540 C310,455 540,710 900,470 L900,600 L0,600 Z"/>
+            </Canvas>
+        </Viewbox>
+        <StackPanel x:Name="Brand" Opacity="0" VerticalAlignment="Bottom" Margin="0,0,0,32" Spacing="8">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
+                <Border Width="7" Height="20" CornerRadius="4" Background="#096AF4"/>
+                <Border Width="7" Height="40" CornerRadius="4" Background="#096AF4"/>
+                <Border Width="7" Height="56" CornerRadius="4" Background="#096AF4"/>
+                <Border Width="7" Height="40" CornerRadius="4" Background="#096AF4"/>
+                <Border Width="7" Height="20" CornerRadius="4" Background="#096AF4"/>
             </StackPanel>
-        </TabItem>
-
-        <TabItem Header="آرشیو" Tag="archive">
-            <views:ArchiveView DataContext="{Binding ArchiveViewModel}" />
-        </TabItem>
-
-        <TabItem Header="جستجو" Tag="search">
-            <views:SearchView DataContext="{Binding SearchViewModel}" />
-        </TabItem>
-
-        <TabItem Header="راه‌اندازی" Tag="setup">
-            <views:SetupView DataContext="{Binding SetupViewModel}" />
-        </TabItem>
-
-        <TabItem Header="تنظیمات" Tag="settings">
-            <views:SettingsView DataContext="{Binding SettingsViewModel}" />
-        </TabItem>
-
-    </TabControl>
+            <TextBlock Text="VoiceDiary" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#091646"/>
+        </StackPanel>
+        <Viewbox Grid.Row="1" Margin="26,0" MaxHeight="160">
+            <TextBlock x:Name="Slogan" Opacity="0" TextAlignment="Center" Foreground="#091646" FontWeight="Bold" FontSize="48"/>
+        </Viewbox>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,34" Spacing="6">
+            <TextBlock x:Name="Credit" FontSize="16" FontWeight="SemiBold" Foreground="#091646"/>
+            <TextBlock Text="💚" FontSize="16" VerticalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+    </Grid>
 
 </Window>

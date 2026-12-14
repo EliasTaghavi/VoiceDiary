@@ -44,6 +44,20 @@ public static class AppSettings
         set { _embeddingModelName = value; Save(); }
     }
 
+    private static string _displayName = "";
+    public static string DisplayName
+    {
+        get => _displayName;
+        set { _displayName = value; Save(); }
+    }
+
+    private static bool _useEnglish;
+    public static bool UseEnglish
+    {
+        get => _useEnglish;
+        set { _useEnglish = value; Save(); }
+    }
+
     public static ThemeMode ThemeMode
     {
         get => _themeMode;
@@ -63,6 +77,8 @@ public static class AppSettings
             if (!string.IsNullOrWhiteSpace(data.WhisperModelPath)) _whisperModelPath = data.WhisperModelPath;
             if (!string.IsNullOrWhiteSpace(data.OllamaModelName)) _ollamaModelName = data.OllamaModelName;
             if (!string.IsNullOrWhiteSpace(data.EmbeddingModelName)) _embeddingModelName = data.EmbeddingModelName;
+            _displayName = data.DisplayName ?? "";
+            _useEnglish = data.UseEnglish;
             if (data.ThemeMode is { } theme) _themeMode = theme;
         }
         catch
@@ -83,6 +99,8 @@ public static class AppSettings
                 OllamaModelName = _ollamaModelName,
                 EmbeddingModelName = _embeddingModelName,
                 ThemeMode = _themeMode,
+                DisplayName = _displayName,
+                UseEnglish = _useEnglish,
             };
 
             var tempPath = SettingsFilePath + ".tmp";
@@ -100,6 +118,8 @@ public static class AppSettings
         public string? WhisperModelPath { get; set; }
         public string? OllamaModelName { get; set; }
         public string? EmbeddingModelName { get; set; }
+        public string? DisplayName { get; set; }
+        public bool UseEnglish { get; set; }
         public ThemeMode? ThemeMode { get; set; }
     }
 }

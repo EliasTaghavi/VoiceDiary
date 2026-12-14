@@ -17,6 +17,18 @@ public partial class SettingsViewModel : ViewModelBase
 
     [ObservableProperty] private ThemeOption _selectedTheme;
 
+    [ObservableProperty]
+    private int _languageIndex = AppSettings.UseEnglish ? 1 : 0;
+
+    partial void OnLanguageIndexChanged(int value)
+    {
+        if (value is 0 or 1) AppSettings.UseEnglish = value == 1;
+    }
+
+    public string DisplayName { get => AppSettings.DisplayName; set => AppSettings.DisplayName = value ?? ""; }
+
+    public WeatherViewModel Weather { get; } = new();
+
     public SettingsViewModel()
     {
         _selectedTheme = ThemeOptions.FirstOrDefault(t => t.Mode == AppSettings.ThemeMode) ?? ThemeOptions[2];
