@@ -9,22 +9,16 @@ namespace VoiceDiary.Services;
 
 public class ArchiveService
 {
-    public string RecordingsDirectory { get; }
-
-    public ArchiveService()
-    {
-        var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        RecordingsDirectory = Path.Combine(docs, "VoiceDiary", "Recordings");
-    }
+    public string RecordingsDirectory => AppSettings.Folder;
 
     public List<DiaryEntry> LoadEntries()
     {
-        if (!Directory.Exists(RecordingsDirectory))
-            return new List<DiaryEntry>();
+
 
         var entries = new List<DiaryEntry>();
 
-        foreach (var wavFile in Directory.GetFiles(RecordingsDirectory, "*.wav"))
+        foreach (var folder in AppSettings.AllFolders.Where(Directory.Exists))
+        foreach (var wavFile in Directory.EnumerateFiles(folder, "*.wav"))
         {
             var baseName = Path.GetFileNameWithoutExtension(wavFile); // "20260923_184945"
 
@@ -36,11 +30,11 @@ public class ArchiveService
             {
                 Timestamp = timestamp,
                 WavPath = wavFile,
-                TxtPath = Path.Combine(RecordingsDirectory, baseName + ".wav.txt"),
-                MdPath = Path.Combine(RecordingsDirectory, baseName + ".md"),
+                TxtPath = Path.Combine(folder, baseName + ".wav.txt"),
+                MdPath = Path.Combine(folder, baseName + ".md"),
             });
         }
 
-        return entries.OrderByDescending(e => e.Timestamp).ToList();
+        return entries.DistinctBy(e=>e.Timestamp).OrderByDescending(e => e.Timestamp).ToList();
     }
 }

@@ -18,12 +18,12 @@
    <Grid ColumnDefinitions="Auto,*">
     <Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !Busy}" BorderBrush="#0969ED" Background="Transparent" VerticalAlignment="Center">
      <StackPanel Orientation="Horizontal" Spacing="9">
-      <TextBlock Text="بررسی وضعیت"/>
+      <TextBlock Text="{DynamicResource UI.Refreshstatus}"/>
       <PathIcon Width="18" Height="18" Foreground="#0969ED" Data="M20 3V10H13L16 7A7 7 0 1 0 19 14H22A10 10 0 1 1 18 5Z"/>
      </StackPanel>
     </Button>
     <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Right" Margin="12,0,0,0">
-     <TextBlock Text="مدیریت مدل‌های هوش مصنوعی" FontWeight="Bold" FontSize="27"/>
+     <TextBlock Text="{DynamicResource UI.AImodels}" FontWeight="Bold" FontSize="27"/>
     </Viewbox>
    </Grid>
    <Border Classes="card" BorderBrush="#746B92EB">
@@ -35,7 +35,7 @@
     <Grid ColumnDefinitions="*,1,*,1,*">
      <StackPanel Classes="spec">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-       <TextBlock Classes="label" Text="سرویس Ollama"/>
+       <TextBlock Classes="label" Text="{DynamicResource UI.Ollamaservice}"/>
        <Path Stroke="#116BE9" StrokeThickness="1.7" Data="M1 2 H21 V9 H1 Z M1 13 H21 V20 H1 Z M4 5 H8 M4 16 H8"/>
       </StackPanel>
       <TextBlock Text="{Binding Service}"/>
@@ -43,7 +43,7 @@
      <Border Grid.Column="1" Background="#456B92EB"/>
      <StackPanel Classes="spec" Grid.Column="2">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-       <TextBlock Classes="label" Text="حافظه"/>
+       <TextBlock Classes="label" Text="{DynamicResource UI.Memory}"/>
        <Path Stroke="#116BE9" StrokeThickness="1.7" Data="M1 4 H25 V17 H1 Z M6 8 V13 M12 8 V13 M18 8 V13 M5 17 V20 M11 17 V20 M17 17 V20"/>
       </StackPanel>
       <TextBlock Text="{Binding Memory}"/>
@@ -51,7 +51,7 @@
      <Border Grid.Column="3" Background="#456B92EB"/>
      <StackPanel Classes="spec" Grid.Column="4">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-       <TextBlock Classes="label" Text="پردازنده"/>
+       <TextBlock Classes="label" Text="{DynamicResource UI.Processor}"/>
        <Path Stroke="#116BE9" StrokeThickness="1.7" Data="M4 4 H20 V20 H4 Z M8 1 V4 M12 1 V4 M16 1 V4 M8 20 V23 M12 20 V23 M16 20 V23 M1 8 H4 M1 12 H4 M1 16 H4 M20 8 H23 M20 12 H23 M20 16 H23"/>
       </StackPanel>
       <TextBlock Text="{Binding Cpu}" MaxLines="2" TextTrimming="CharacterEllipsis"/>
@@ -59,9 +59,9 @@
     </Grid>
    </Border>
    <WrapPanel IsEnabled="{Binding !Busy}" HorizontalAlignment="Right">
-    <Button Content="نصب Homebrew" IsVisible="{Binding NeedsBrew}" Command="{Binding InstallCommand}" CommandParameter="brew"/>
-    <Button Content="نصب FFmpeg" IsVisible="{Binding NeedsAudio}" Command="{Binding InstallCommand}" CommandParameter="ffmpeg"/>
-    <Button Content="راه‌اندازی Ollama" IsVisible="{Binding NeedsService}" Command="{Binding InstallCommand}" CommandParameter="ollama"/>
+    <Button Content="{DynamicResource UI.InstallHomebrew}" IsVisible="{Binding NeedsBrew}" Command="{Binding InstallCommand}" CommandParameter="brew"/>
+    <Button Content="{DynamicResource UI.InstallFFmpeg}" IsVisible="{Binding NeedsAudio}" Command="{Binding InstallCommand}" CommandParameter="ffmpeg"/>
+    <Button Content="{DynamicResource UI.StartOllama}" IsVisible="{Binding NeedsService}" Command="{Binding InstallCommand}" CommandParameter="ollama"/>
    </WrapPanel>
    <ItemsControl ItemsSource="{Binding Rows}" IsEnabled="{Binding !Busy}">
     <ItemsControl.ItemTemplate>
@@ -71,7 +71,7 @@
         <StackPanel VerticalAlignment="Center" Spacing="4">
          <Button IsVisible="{Binding Ready}" Command="{Binding Owner.TestCommand}" CommandParameter="{Binding}" AutomationProperties.Name="آزمون مدل">
           <StackPanel Orientation="Horizontal" Spacing="8">
-           <TextBlock Text="آزمون"/>
+           <TextBlock Text="{DynamicResource UI.Test}"/>
            <PathIcon Width="12" Height="14" Foreground="#0969ED" Data="M0 0 L14 8 L0 16 Z"/>
           </StackPanel>
          </Button>
@@ -107,17 +107,17 @@
     </ItemsControl.ItemTemplate>
    </ItemsControl>
    <Grid>
-    <ToggleButton Name="AddPanel" Content="＋ مدل جدید" CornerRadius="8"/>
+    <ToggleButton Name="AddPanel" Content="{DynamicResource UI.Label70}" CornerRadius="8"/>
     <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
-     <TextBlock Text="دانلودها" FontWeight="Bold" FontSize="22"/>
+     <TextBlock Text="{DynamicResource UI.Downloads}" FontWeight="Bold" FontSize="22"/>
      <Path VerticalAlignment="Center" Stroke="{Binding $parent[UserControl].Foreground}" StrokeThickness="2" Data="M11 1 V16 M4 9 L11 16 L18 9 M1 16 V22 H21 V16"/>
     </StackPanel>
    </Grid>
    <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding #AddPanel.IsChecked}" IsEnabled="{Binding !Busy}">
-    <Button Content="دانلود و فعال‌سازی" Command="{Binding AddCommand}"/>
-    <TextBox Grid.Column="1" Margin="8,0" Text="{Binding Custom}" PlaceholderText="نام مدل Ollama"/>
+    <Button Content="{DynamicResource UI.Downloadandactivate}" Command="{Binding AddCommand}"/>
+    <TextBox Grid.Column="1" Margin="8,0" Text="{Binding Custom}" PlaceholderText="{DynamicResource UI.Ollamamodelname}"/>
     <ComboBox Grid.Column="2" SelectedIndex="{Binding Kind, Mode=TwoWay}">
-     <ComboBoxItem Content="مدل زبانی"/><ComboBoxItem Content="جستجوی معنایی"/>
+     <ComboBoxItem Content="{DynamicResource UI.Languagemodel}"/><ComboBoxItem Content="{DynamicResource UI.Semanticsearch}"/>
     </ComboBox>
    </Grid>
    <Border Classes="card">
@@ -126,13 +126,13 @@
       <Button Command="{Binding PauseCommand}" IsVisible="{Binding Downloading}" ToolTip.Tip="مکث" AutomationProperties.Name="مکث">
        <PathIcon Data="M1 1 H5 V16 H1 Z M10 1 H14 V16 H10 Z" Foreground="#0969ED" Width="14" Height="16"/>
       </Button>
-      <Button Command="{Binding ResumeCommand}" IsVisible="{Binding Retry}" Content="ادامه / تلاش دوباره"/>
+      <Button Command="{Binding ResumeCommand}" IsVisible="{Binding Retry}" Content="{DynamicResource UI.Label36}"/>
       <TextBlock Grid.Column="1" IsVisible="{Binding !Unknown}" Text="{Binding Percent, StringFormat='{}{0}%'}" VerticalAlignment="Center" Margin="12,0"/>
       <ProgressBar Grid.Column="2" Height="9" CornerRadius="5" IsIndeterminate="{Binding Unknown}" Value="{Binding Percent}" VerticalAlignment="Center" FlowDirection="RightToLeft"/>
       <TextBlock Grid.Column="3" Text="{Binding Job}" MaxWidth="195" TextTrimming="CharacterEllipsis" Margin="12,0,0,0" VerticalAlignment="Center"/>
      </Grid>
      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" TextAlignment="Right" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-     <TextBlock Text="دانلود فعالی وجود ندارد." HorizontalAlignment="Right" Opacity=".7" IsVisible="{Binding Job, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+     <TextBlock Text="{DynamicResource UI.Nodownloadsinprogress.}" HorizontalAlignment="Right" Opacity=".7" IsVisible="{Binding Job, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
     </StackPanel>
    </Border>
   </StackPanel>

@@ -26,14 +26,13 @@ public class AudioRecorderService
     private readonly List<string> _segments = new();
     private readonly System.Text.StringBuilder _log = new();
 
-    public string RecordingsDirectory { get; }
+    private readonly string? _directory;
+    public string RecordingsDirectory => _directory ?? AppSettings.Folder;
     public string? LastError { get; private set; }
 
     public AudioRecorderService(string? recordingsDirectory = null)
     {
-        var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        RecordingsDirectory = recordingsDirectory ?? Path.Combine(docs, "VoiceDiary", "Recordings");
-        Directory.CreateDirectory(RecordingsDirectory);
+        _directory = recordingsDirectory;
     }
 
     public bool StartRecording(out string? errorMessage)
@@ -45,12 +44,14 @@ public class AudioRecorderService
 
         if (_sessionPath is null)
         {
+            try { Directory.CreateDirectory(RecordingsDirectory); }
+            catch (Exception ex) { errorMessage = ex.Message; return false; }
             var timestamp = DateTime.Now;
             do
             {
                 _sessionPath = Path.Combine(RecordingsDirectory, $"{timestamp:yyyyMMdd_HHmmss}.wav");
                 timestamp = timestamp.AddSeconds(1);
-            } while (File.Exists(_sessionPath));
+            } while (File.Exists(_sessionPath) || (_directory == null && AppSettings.AllFolders.Any(dir => File.Exists(Path.Combine(dir,Path.GetFileName(_sessionPath))))));
         }
         _currentPath = Path.Combine(Path.GetTempPath(), $"voicediary-{Guid.NewGuid():N}.wav");
 
@@ -195,7 +196,7 @@ public class AudioRecorderService
     private static string BuildFfmpegArgs(string outputPath)
     {
         if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-            return $"-y -f avfoundation -i \":0\" -ar 16000 -ac 1 \"{outputPath}\"";
+            return $"-y -f avfoundation -i \":{AudioInputs.SelectedIndex}\" -ar 16000 -ac 1 \"{outputPath}\"";
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
             return $"-y -f alsa -i default -ar 16000 -ac 1 \"{outputPath}\"";

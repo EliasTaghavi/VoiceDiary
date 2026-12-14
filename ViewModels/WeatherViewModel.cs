@@ -22,7 +22,23 @@ public partial class WeatherViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Enabled), nameof(Temperature), nameof(Description), nameof(LastUpdate))]
     private WeatherSnapshot? _snapshot;
-    public bool Enabled => Snapshot != null;
+    public bool Enabled => Snapshot != null && !AppSettings.Options.WeatherPaused;
+    public bool Active
+    {
+        get => !AppSettings.Options.WeatherPaused && (Snapshot != null || _requested);
+        set
+        {
+            if (value == Active) return;
+            _requested = value;
+            AppSettings.Options.WeatherPaused = !value;
+            if (!value) { _active?.Cancel(); Message = ""; }
+            AppSettings.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Enabled));
+            if (value) Check();
+        }
+    }
+    private bool _requested;
     public string Temperature => Snapshot?.Text.Split('\n')[0] ?? "";
     public string Description => Snapshot?.Text.Split('\n')[^1] ?? "";
     public string LastUpdate => Snapshot == null ? "" : "آخرین دریافت " + PersianDate.Format(Snapshot.Received.LocalDateTime);
@@ -47,7 +63,7 @@ public partial class WeatherViewModel : ViewModelBase
     private void Check()
     {
         var now = DateTimeOffset.UtcNow;
-        if (!Busy && Snapshot != null && now >= _retry && now - Snapshot.Received >= TimeSpan.FromHours(1))
+        if (!Busy && Enabled && Snapshot != null && now >= _retry && now - Snapshot.Received >= TimeSpan.FromMinutes(AppSettings.Options.WeatherMinutes))
             _ = RefreshAsync();
     }
 
@@ -75,7 +91,9 @@ public partial class WeatherViewModel : ViewModelBase
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
             File.WriteAllText(_path + ".tmp", JsonSerializer.Serialize(fresh));
             File.Move(_path + ".tmp", _path, true);
+            if (query != null) Active = true;
             Snapshot = fresh;
+            OnPropertyChanged(nameof(Active));
             if (query != null) City = place.City;
             _retry = default;
             Message = "";
@@ -92,6 +110,7 @@ public partial class WeatherViewModel : ViewModelBase
     [RelayCommand] private void Disable()
     {
         _active?.Cancel();
+        Active = false;
         Snapshot = null;
         City = Message = "";
         try { File.Delete(_path); File.Delete(_path + ".tmp"); }

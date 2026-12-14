@@ -1,0 +1,92 @@
+using Avalonia;
+
+namespace VoiceDiary.Services;
+
+public static class UiLanguage
+{
+    private static readonly (string Key,string Fa,string En)[] Labels =
+    [
+        ("Weather","آب‌وهوا","Weather"),
+        ("Test","آزمون","Test"),
+        ("Refreshstatus","بررسی وضعیت","Refresh status"),
+        ("Tags","برچسب‌ها","Tags"),
+        ("Calendar","تقویم","Calendar"),
+        ("Settings","تنظیمات","Settings"),
+        ("AISearch","جستجوی هوشمند","AI Search"),
+        ("Memory","حافظه","Memory"),
+        ("Privacy","حریم خصوصی","Privacy"),
+        ("Recentmemories","خاطرات اخیر","Recent memories"),
+        ("Memoriessharedwiththelocalmodel","خاطرات ارسال‌شده به مدل محلی","Memories shared with the local model"),
+        ("Relatedmemories","خاطرات مرتبط","Related memories"),
+        ("Home","خانه","Home"),
+        ("Timeline","خط زمان","Timeline"),
+        ("Summary","خلاصه","Summary"),
+        ("Nodownloadsinprogress.","دانلود فعالی وجود ندارد.","No downloads in progress."),
+        ("Downloads","دانلودها","Downloads"),
+        ("Applanguage","زبان برنامه","App language"),
+        ("Speechlanguage","زبان گفتار","Speech language"),
+        ("Ollamaservice","سرویس Ollama","Ollama service"),
+        ("Label20","صوت و متن در پوشهٔ ضبط و نسخهٔ جستجو در پایگاه دادهٔ محلی نگهداری می‌شوند. پنهان‌سازی، فایل‌ها را رمزگذاری نمی‌کند.","Audio and text stay in the recordings folder. Search data is stored locally. Hiding entries does not encrypt files."),
+        ("Recording","ضبط صدا","Recording"),
+        ("Label22","ضبط‌های جدید در زیرپوشهٔ VoiceDiary/Recordings ذخیره می‌شوند. خاطرات قبلی در محل خود باقی می‌مانند و در آرشیو دیده می‌شوند.","New recordings go to VoiceDiary/Recordings inside the selected folder. Previous recordings stay available in the archive."),
+        ("Appearanceandlanguage","ظاهر و زبان","Appearance and language"),
+        ("Title","عنوان","Title"),
+        ("Refreshinterval","فاصلهٔ به‌روزرسانی","Refresh interval"),
+        ("Label26","متن خاطره (Markdown)","Memory (Markdown)"),
+        ("Storage","محل ذخیره خاطرات","Storage"),
+        ("Label28","مختصات تقریبی برای دریافت هوا به Open-Meteo ارسال می‌شود. تشخیص شهر با IP فقط با انتخاب شما از طریق ipwho.is انجام می‌شود.","Approximate coordinates are sent to Open-Meteo. IP location uses ipwho.is only when requested."),
+        ("Models","مدل‌ها","Models"),
+        ("AImodels","مدیریت مدل‌های هوش مصنوعی","AI models"),
+        ("Microphone","میکروفون","Microphone"),
+        ("Displayname","نام نمایشی","Display name"),
+        ("Answer","پاسخ کوتاه","Answer"),
+        ("Processor","پردازنده","Processor"),
+        ("Theme","پوسته","Theme"),
+        ("Label36","ادامه / تلاش دوباره","Resume / Retry"),
+        ("Apply","اعمال","Apply"),
+        ("Choosefolder","انتخاب پوشه","Choose folder"),
+        ("Movetotrash","انتقال به زباله‌دان","Move to trash"),
+        ("Cancel","انصراف","Cancel"),
+        ("Openfolder","باز کردن پوشه","Open folder"),
+        ("Dark","تاریک","Dark"),
+        ("LocatebyIP","تشخیص با IP","Locate by IP"),
+        ("Viewandedit","جزئیات، ویرایش و مدیریت","View and edit"),
+        ("Semanticsearch","جستجوی معنایی","Semantic search"),
+        ("Turnoffandclear","خاموش و پاک کردن","Turn off and clear"),
+        ("Downloadandactivate","دانلود و فعال‌سازی","Download and activate"),
+        ("Savecity","ذخیره شهر","Save city"),
+        ("Donotsaveweatherwithnewmemories","ذخیره نکردن آب‌وهوا همراه خاطرات جدید","Do not save weather with new memories"),
+        ("Save","ذخیره","Save"),
+        ("StartOllama","راه‌اندازی Ollama","Start Ollama"),
+        ("Light","روشن","Light"),
+        ("Trash","زباله‌دان","Trash"),
+        ("System","سیستم","System"),
+        ("Originalaudio","صوت اصلی","Original audio"),
+        ("Filter","فیلتر","Filter"),
+        ("Transcript","متن خام","Transcript"),
+        ("Markdown","متن ساختاریافته","Markdown"),
+        ("Languagemodel","مدل زبانی","Language model"),
+        ("Defaultfolder","مسیر پیش‌فرض","Default folder"),
+        ("Viewall","مشاهده همه","View all"),
+        ("Gregorian","میلادی","Gregorian"),
+        ("InstallFFmpeg","نصب FFmpeg","Install FFmpeg"),
+        ("InstallHomebrew","نصب Homebrew","Install Homebrew"),
+        ("Persian","هجری شمسی","Persian"),
+        ("AIanswer","پاسخ با هوش مصنوعی","AI answer"),
+        ("HiderecentmemoriesonHome","پنهان کردن خاطرات اخیر در خانه","Hide recent memories on Home"),
+        ("Suggestatitlesummaryandtagslocally","پیشنهاد عنوان، خلاصه و برچسب با هوش مصنوعی محلی","Suggest a title, summary and tags locally"),
+        ("Label69","■  پایان ضبط","■  Stop"),
+        ("Label70","＋ مدل جدید","＋ Add model"),
+        ("Label71","آخرین بار کی با علی رفتم کافه؟","When did I last go for coffee with Ali?"),
+        ("Titlepreviewortag","عنوان، پیش‌نمایش یا برچسب","Title, preview or tag"),
+        ("City","نام شهر","City"),
+        ("Ollamamodelname","نام مدل Ollama","Ollama model name"),
+    ];
+
+    public static void Apply()
+    {
+        if (Application.Current is not { } app) return;
+        foreach (var (key,fa,en) in Labels)
+            app.Resources["UI."+key] = AppSettings.UseEnglish ? en : fa;
+    }
+}

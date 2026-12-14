@@ -129,7 +129,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 StatusText = $"ضبط ناموفق. جزئیات:\n{_recorder.LastError}";
                 return;
             }
-            var sky = SettingsViewModel.Weather.Snapshot;
+            var sky = SettingsViewModel.Weather.Enabled && !AppSettings.Options.SkipWeatherHistory ? SettingsViewModel.Weather.Snapshot : null;
             try { await ProcessRecordingAsync(wavPath); }
             finally
             {

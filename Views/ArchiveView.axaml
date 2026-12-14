@@ -43,11 +43,11 @@
      </ToggleButton.Styles>
      <Path Classes="heart" Classes.filled="{Binding Favorites}"/>
     </ToggleButton>
-    <ToggleButton Content="زباله‌دان" IsChecked="{Binding Trash, Mode=TwoWay}"/>
-    <ToggleButton Name="Filters" Content="فیلتر"/>
+    <ToggleButton Content="{DynamicResource UI.Trash}" IsChecked="{Binding Trash, Mode=TwoWay}"/>
+    <ToggleButton Name="Filters" Content="{DynamicResource UI.Filter}"/>
    </StackPanel>
    <StackPanel Grid.Column="2" Spacing="8">
-    <TextBlock Text="خط زمان" HorizontalAlignment="Right" FontSize="30" FontWeight="Bold"/>
+    <TextBlock Text="{DynamicResource UI.Timeline}" HorizontalAlignment="Right" FontSize="30" FontWeight="Bold"/>
     <StackPanel Orientation="Horizontal" Spacing="4">
      <Button Content="‹" Command="{Binding MonthCommand}" CommandParameter="prev"/>
      <Button Content="{Binding MonthLabel}" Command="{Binding MonthCommand}" CommandParameter="all" ToolTip.Tip="همهٔ ماه‌ها"/>
@@ -56,8 +56,8 @@
    </StackPanel>
   </Grid>
   <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,8" IsVisible="{Binding #Filters.IsChecked}">
-   <Button Content="اعمال" Command="{Binding FilterCommand}"/>
-   <TextBox Grid.Column="1" Text="{Binding Query}" PlaceholderText="عنوان، پیش‌نمایش یا برچسب" FlowDirection="RightToLeft"/>
+   <Button Content="{DynamicResource UI.Apply}" Command="{Binding FilterCommand}"/>
+   <TextBox Grid.Column="1" Text="{Binding Query}" PlaceholderText="{DynamicResource UI.Titlepreviewortag}" FlowDirection="RightToLeft"/>
   </Grid>
   <ListBox Grid.Row="2" Name="Timeline" ItemsSource="{Binding Entries}" Background="Transparent" BorderThickness="0"
            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -84,10 +84,10 @@
           <Button Content="•••" Background="Transparent">
            <Button.Flyout>
             <Flyout><StackPanel Spacing="6">
-             <Button Content="جزئیات، ویرایش و مدیریت" Click="Edit"/>
-             <Button Content="صوت اصلی" Click="OpenSource" Tag="{Binding Entry.WavPath}"/>
-             <Button Content="متن خام" Click="OpenSource" Tag="{Binding Entry.TxtPath}"/>
-             <Button Content="متن ساختاریافته" Click="OpenSource" Tag="{Binding Entry.MdPath}"/>
+             <Button Content="{DynamicResource UI.Viewandedit}" Click="Edit"/>
+             <Button Content="{DynamicResource UI.Originalaudio}" Click="OpenSource" Tag="{Binding Entry.WavPath}"/>
+             <Button Content="{DynamicResource UI.Transcript}" Click="OpenSource" Tag="{Binding Entry.TxtPath}"/>
+             <Button Content="{DynamicResource UI.Markdown}" Click="OpenSource" Tag="{Binding Entry.MdPath}"/>
             </StackPanel></Flyout>
            </Button.Flyout>
           </Button>

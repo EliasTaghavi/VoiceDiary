@@ -17,11 +17,14 @@ public sealed record MemoryCard(string Key, string Title, string Preview, string
 
 public sealed partial class TimelineStore
 {
-    public static readonly TimelineStore Shared = new(new ArchiveService().RecordingsDirectory,
+    public static readonly TimelineStore Shared = new(null,
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VoiceDiary", "timeline.db"));
-    private readonly string _folder, _connection;
+    private readonly string? _folder;
+    private readonly string _connection;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string,string> _paths = new();
+    private string FolderFor(string key) => _paths.GetValueOrDefault(key) ?? _folder ?? AppSettings.Folder;
     private readonly Lazy<Task> _ready;
-    public TimelineStore(string folder, string path)
+    public TimelineStore(string? folder, string path)
     {
         _folder = folder;
         _connection = new SqliteConnectionStringBuilder { DataSource = path }.ToString();
@@ -38,9 +41,9 @@ public sealed partial class TimelineStore
     public DiaryEntry Entry(string key) => new()
     {
         Timestamp = DateTime.ParseExact(key, "yyyyMMdd_HHmmss", CultureInfo.InvariantCulture),
-        WavPath = Path.Combine(_folder, key + ".wav"),
-        TxtPath = Path.Combine(_folder, key + ".wav.txt"),
-        MdPath = Path.Combine(_folder, key + ".md")
+        WavPath = Path.Combine(FolderFor(key), key + ".wav"),
+        TxtPath = Path.Combine(FolderFor(key), key + ".wav.txt"),
+        MdPath = Path.Combine(FolderFor(key), key + ".md")
     };
 
     private void Import()
@@ -58,22 +61,25 @@ public sealed partial class TimelineStore
             CREATE TABLE IF NOT EXISTS transcripts(id TEXT PRIMARY KEY, raw TEXT, markdown TEXT);
             """;
         cmd.ExecuteNonQuery();
-        if (!Directory.Exists(_folder)) return;
+        var folders = _folder == null ? AppSettings.AllFolders : new[] { _folder };
         using var tx = db.BeginTransaction();
         cmd.Transaction = tx;
         cmd.CommandText = "SELECT id,stamp FROM memories";
         var old = new Dictionary<string,string>();
         using (var rows = cmd.ExecuteReader())
             while (rows.Read()) old[rows.GetString(0)] = rows.GetString(1);
-        foreach (var path in Directory.EnumerateFiles(_folder, "*.wav"))
+        foreach (var folder in folders.Where(Directory.Exists))
+        foreach (var path in Directory.EnumerateFiles(folder, "*.wav"))
         {
             var key = Path.GetFileNameWithoutExtension(path);
             if (!DateTime.TryParseExact(key,"yyyyMMdd_HHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None,out _)) continue;
+            if (!_paths.TryAdd(key,folder)) continue;
             old.Remove(key, out var stamp);
             try { Save(db, tx, key, stamp, null); }
             catch (IOException) { /* Retry inaccessible files on the next synchronization. */ }
             catch (UnauthorizedAccessException) { }
         }
+        if (folders.All(Directory.Exists))
         foreach (var key in old.Keys)
         {
             cmd.CommandText = "DELETE FROM memories WHERE id=$id; DELETE FROM transcripts WHERE id=$id; DELETE FROM trash WHERE id=$id; DELETE FROM waves WHERE id=$id";
@@ -129,7 +135,9 @@ public sealed partial class TimelineStore
         await Task.Run(() => {
             using var db = Open();
             using var tx = db.BeginTransaction();
-            Save(db,tx,Path.GetFileNameWithoutExtension(path),null,weather);
+            var key = Path.GetFileNameWithoutExtension(path);
+            _paths[key] = Path.GetDirectoryName(path)!;
+            Save(db,tx,key,null,weather);
             tx.Commit();
         });
     }

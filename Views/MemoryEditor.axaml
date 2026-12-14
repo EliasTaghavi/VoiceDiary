@@ -5,14 +5,14 @@
   <TextBlock Name="When" FontSize="18" FontWeight="Bold" Margin="0,0,0,12"/>
   <ScrollViewer Grid.Row="1">
    <StackPanel Spacing="8" Margin="0,0,12,0">
-    <TextBlock Text="عنوان"/>
+    <TextBlock Text="{DynamicResource UI.Title}"/>
     <TextBox Name="Heading"/>
-    <TextBlock Text="خلاصه"/>
+    <TextBlock Text="{DynamicResource UI.Summary}"/>
     <TextBox Name="Summary" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"/>
-    <TextBlock Text="برچسب‌ها"/>
+    <TextBlock Text="{DynamicResource UI.Tags}"/>
     <TextBox Name="Tags"/>
-    <Button Name="Suggest" Content="پیشنهاد عنوان، خلاصه و برچسب با هوش مصنوعی محلی" Click="Generate"/>
-    <TextBlock Text="متن خاطره (Markdown)"/>
+    <Button Name="Suggest" Content="{DynamicResource UI.Suggestatitlesummaryandtagslocally}" Click="Generate"/>
+    <TextBlock Text="{DynamicResource UI.Label26}"/>
     <TextBox Name="Note" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="170"/>
     <Expander Header="متن خام ضبط" HorizontalAlignment="Stretch">
      <SelectableTextBlock Name="Raw" TextWrapping="Wrap"/>
@@ -21,9 +21,9 @@
   </ScrollViewer>
   <TextBlock Name="Message" Grid.Row="2" TextWrapping="Wrap" Margin="0,8"/>
   <WrapPanel Grid.Row="3">
-   <Button Name="SaveButton" Classes="accent" Content="ذخیره" Click="Save" Margin="4"/>
-   <Button Content="انصراف" Click="Dismiss" Margin="4"/>
-   <Button Name="DeleteButton" Content="انتقال به زباله‌دان" Click="Delete" Margin="4"/>
+   <Button Name="SaveButton" Classes="accent" Content="{DynamicResource UI.Save}" Click="Save" Margin="4"/>
+   <Button Content="{DynamicResource UI.Cancel}" Click="Dismiss" Margin="4"/>
+   <Button Name="DeleteButton" Content="{DynamicResource UI.Movetotrash}" Click="Delete" Margin="4"/>
   </WrapPanel>
  </Grid>
 </Window>

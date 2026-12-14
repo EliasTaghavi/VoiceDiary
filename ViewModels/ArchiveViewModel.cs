@@ -17,7 +17,7 @@ public partial class ArchiveViewModel : ViewModelBase
     private bool _more;
     private DateTime? _month;
     private string _filter = "";
-    private readonly PersianCalendar _calendar = new();
+    private Calendar _calendar = new PersianCalendar();
     public ObservableCollection<MemoryCard> Entries { get; } = new();
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private string _monthLabel = "همهٔ ماه‌ها";
@@ -32,6 +32,12 @@ public partial class ArchiveViewModel : ViewModelBase
 
     public void Refresh()
     {
+        if ((_calendar is GregorianCalendar) != AppSettings.Options.Gregorian)
+        {
+            _calendar = AppSettings.Options.Gregorian ? new GregorianCalendar() : new PersianCalendar();
+            _month = null;
+            MonthLabel = "همهٔ ماه‌ها";
+        }
         _generation++;
         Entries.Clear();
         _more = true;

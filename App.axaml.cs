@@ -16,6 +16,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             AppSettings.Load();
+            UiLanguage.Apply();
             ThemeService.Apply(AppSettings.ThemeMode);
 
             desktop.MainWindow = new MainWindow

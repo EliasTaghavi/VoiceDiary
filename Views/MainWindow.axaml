@@ -20,19 +20,19 @@
                 <StackPanel Grid.Row="1" Spacing="8">
                     <Button Name="HomeButton" Tag="0" Click="Navigate">
                         <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="خانه" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource UI.Home}" VerticalAlignment="Center"/>
                             <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M3 10 L12 2 21 10 V21 H15 V14 H9 V21 H3 Z"/>
                         </StackPanel>
                     </Button>
                     <Button Name="ArchiveButton" Tag="1" Click="Navigate">
                         <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="خط زمان" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource UI.Timeline}" VerticalAlignment="Center"/>
                             <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M2 4 V10 H8 M3 9 A9 9 0 1 1 3 16 M12 7 V12 L16 14"/>
                         </StackPanel>
                     </Button>
                     <Button Tag="2" Click="Navigate">
                         <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="جستجوی هوشمند" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource UI.AISearch}" VerticalAlignment="Center"/>
                             <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M17 10 A7 7 0 1 1 3 10 A7 7 0 1 1 17 10 M15 15 L22 22"/>
                         </StackPanel>
                     </Button>
@@ -40,13 +40,13 @@
                 <StackPanel Grid.Row="3" Spacing="8">
                     <Button Tag="3" Click="Navigate">
                         <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="مدل‌ها" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource UI.Models}" VerticalAlignment="Center"/>
                             <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M5 5 H19 V19 H5 Z M9 9 H15 V15 H9 Z M8 1 V5 M8 19 V23 M1 8 H5 M19 8 H23 M12 1 V5 M12 19 V23 M1 12 H5 M19 12 H23 M16 1 V5 M16 19 V23 M1 16 H5 M19 16 H23"/>
                         </StackPanel>
                     </Button>
                     <Button Tag="4" Click="Navigate">
                         <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="تنظیمات" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource UI.Settings}" VerticalAlignment="Center"/>
                             <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M10 2 H14 L15 5 18 6 21 6 23 10 20 12 21 15 22 17 19 21 16 20 14 22 H10 L8 20 5 21 2 17 3 15 4 12 1 10 3 6 6 6 9 5 Z M16 12 A4 4 0 1 1 8 12 A4 4 0 1 1 16 12"/>
                         </StackPanel>
                     </Button>
@@ -108,14 +108,14 @@
                             <TextBlock Text="{Binding StatusText}" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="65"/>
                             <TextBlock Name="Clock" Text="00:00:00" FontSize="31" FontWeight="Bold" HorizontalAlignment="Center"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
-                                <Button Content="■  پایان ضبط" Command="{Binding FinishRecordingCommand}" IsEnabled="{Binding CanFinishRecord}" Padding="24,10"/>
+                                <Button Content="{DynamicResource UI.Label69}" Command="{Binding FinishRecordingCommand}" IsEnabled="{Binding CanFinishRecord}" Padding="24,10"/>
                                 <Button Content="{Binding ToggleRecordingLabel}" Command="{Binding ToggleRecordingCommand}" IsEnabled="{Binding CanToggleRecord}" Background="#0967E7" Foreground="White" Padding="24,10"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
                     <Grid>
-                        <Button Tag="1" Click="Navigate" Foreground="#176AE4" Content="مشاهده همه" Background="Transparent"/>
-                        <TextBlock HorizontalAlignment="Right" Text="خاطرات اخیر" FontWeight="Bold" FontSize="21"/>
+                        <Button Tag="1" Click="Navigate" Foreground="#176AE4" Content="{DynamicResource UI.Viewall}" Background="Transparent"/>
+                        <TextBlock HorizontalAlignment="Right" Text="{DynamicResource UI.Recentmemories}" FontWeight="Bold" FontSize="21"/>
                     </Grid>
                     <StackPanel Name="Recent" Spacing="6"/>
                 </StackPanel>

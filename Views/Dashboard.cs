@@ -95,15 +95,18 @@ public partial class MainWindow
             case 1: vm.ArchiveViewModel.Refresh(); break;
             case 2: _ = vm.SearchViewModel.SyncIndexAsync(); break;
             case 3: vm.SetupViewModel.RefreshStatuses(); break;
+            case 4: _ = vm.SettingsViewModel.LoadInputsAsync(); break;
         }
     }
 
     private async void RefreshHome()
     {
         var name = AppSettings.DisplayName;
-        Greeting.Text = string.IsNullOrWhiteSpace(name) ? "سلام" : $"سلام، {name}";
+        Greeting.Text = AppSettings.UseEnglish ? (string.IsNullOrWhiteSpace(name) ? "Hello" : $"Hello, {name}") : (string.IsNullOrWhiteSpace(name) ? "سلام" : $"سلام، {name}");
         Today.Text = PersianDate.Format(DateTime.Now).Split(" ساعت")[0];
         Recent.Children.Clear();
+        Recent.IsVisible = !AppSettings.Options.HideRecent;
+        if (!Recent.IsVisible) return;
         try
         {
             var cards = await TimelineStore.Shared.PageAsync(3);

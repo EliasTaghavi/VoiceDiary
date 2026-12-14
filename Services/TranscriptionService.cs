@@ -19,7 +19,7 @@ public class TranscriptionService
 
     public string? LastError { get; private set; }
 
-    public string Language { get; set; } = "fa";
+    public string Language => AppSettings.Options.Speech switch { "en" => "en", "auto" => "auto", _ => "fa" };
 
     /// <summary>
     /// فایل wav را به متن تبدیل می‌کند و یک فایل .md هم‌نام در همان پوشه می‌سازد.

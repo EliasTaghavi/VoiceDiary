@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using VoiceDiary.Models;
@@ -25,6 +26,24 @@ public static class AppSettings
     private static string _ollamaModelName = "gemma4:e4b-it-qat";
     private static string _embeddingModelName = "bge-m3";
     private static ThemeMode _themeMode = ThemeMode.System;
+
+    public static event Action<bool>? Saved;
+    public static Preferences Options { get; private set; } = new();
+    public static string DefaultFolder => Path.Combine(Docs,"VoiceDiary","Recordings");
+    public static string Folder => Options.Folders.LastOrDefault() ?? DefaultFolder;
+    public static string[] AllFolders => Options.Folders.Prepend(DefaultFolder).Distinct().ToArray();
+
+    public sealed class Preferences
+    {
+        public string[] Folders { get; set; } = [];
+        public bool Gregorian { get; set; }
+        public string Speech { get; set; } = "fa";
+        public string Microphone { get; set; } = "";
+        public int WeatherMinutes { get; set; } = 60;
+        public bool WeatherPaused { get; set; }
+        public bool HideRecent { get; set; }
+        public bool SkipWeatherHistory { get; set; }
+    }
 
     public static string WhisperModelPath
     {
@@ -77,6 +96,8 @@ public static class AppSettings
             if (!string.IsNullOrWhiteSpace(data.WhisperModelPath)) _whisperModelPath = data.WhisperModelPath;
             if (!string.IsNullOrWhiteSpace(data.OllamaModelName)) _ollamaModelName = data.OllamaModelName;
             if (!string.IsNullOrWhiteSpace(data.EmbeddingModelName)) _embeddingModelName = data.EmbeddingModelName;
+            Options = data.Preferences ?? new();
+            Options.Folders ??= [];
             _displayName = data.DisplayName ?? "";
             _useEnglish = data.UseEnglish;
             if (data.ThemeMode is { } theme) _themeMode = theme;
@@ -87,7 +108,7 @@ public static class AppSettings
         }
     }
 
-    private static void Save()
+    public static bool Save()
     {
         try
         {
@@ -99,6 +120,7 @@ public static class AppSettings
                 OllamaModelName = _ollamaModelName,
                 EmbeddingModelName = _embeddingModelName,
                 ThemeMode = _themeMode,
+                Preferences = Options,
                 DisplayName = _displayName,
                 UseEnglish = _useEnglish,
             };
@@ -109,12 +131,16 @@ public static class AppSettings
         }
         catch
         {
-            // ذخیره‌سازی best-effort است؛ خطا نباید برنامه را از کار بیندازد
+            Saved?.Invoke(false);
+            return false;
         }
+        Saved?.Invoke(true);
+        return true;
     }
 
     private sealed class SettingsData
     {
+        public Preferences? Preferences { get; set; }
         public string? WhisperModelPath { get; set; }
         public string? OllamaModelName { get; set; }
         public string? EmbeddingModelName { get; set; }
