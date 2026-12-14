@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:VoiceDiary.ViewModels"
+             x:Class="VoiceDiary.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <StackPanel Margin="20" Spacing="16">
+
+        <TextBlock Text="تم ظاهری" FontWeight="Bold" FontSize="15" />
+
+        <ComboBox ItemsSource="{Binding ThemeOptions}"
+                  SelectedItem="{Binding SelectedTheme}"
+                  HorizontalAlignment="Left"
+                  MinWidth="220">
+            <ComboBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <!-- تنظیمات بعدی همین‌جا اضافه می‌شن -->
+
+    </StackPanel>
+
+</UserControl>

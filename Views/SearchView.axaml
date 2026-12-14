@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:VoiceDiary.ViewModels"
+             xmlns:models="using:VoiceDiary.Models"
+             x:Class="VoiceDiary.Views.SearchView"
+             x:DataType="vm:SearchViewModel">
+
+    <ScrollViewer Margin="16">
+        <StackPanel Spacing="10">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBox x:Name="QueryBox"
+                         Grid.Column="0"
+                         Text="{Binding Query}"
+                         PlaceholderText="در خاطراتت دنبال چی می‌گردی؟ (مثلاً: آخرین بار کی با علی بیرون رفتم؟)" />
+                <Button Grid.Column="1"
+                        Content="🔍"
+                        Margin="8,0,0,0"
+                        ToolTip.Tip="جستجو"
+                        Command="{Binding SearchCommand}" />
+            </Grid>
+
+            <CheckBox Content="پاسخ خلاصه با هوش مصنوعی" IsChecked="{Binding IsAnswerEnabled}" />
+
+            <TextBlock Text="{Binding StatusText}"
+                       FontSize="11"
+                       Foreground="Gray"
+                       TextWrapping="Wrap"
+                       IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+            <Border Background="#332F7BF5"
+                    CornerRadius="8"
+                    Padding="14,10"
+                    IsVisible="{Binding AnswerText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <SelectableTextBlock Text="{Binding AnswerText}" TextWrapping="Wrap" />
+            </Border>
+
+            <ItemsControl x:Name="ResultsList" ItemsSource="{Binding Results}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:DiaryEntry">
+                        <Border Background="#22808080"
+                                CornerRadius="8"
+                                Padding="14,10"
+                                Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="*,Auto">
+
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding DisplayDate}"
+                                           VerticalAlignment="Center"
+                                           FontSize="14" />
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                    <Button Content="🎵"
+                                            IsEnabled="{Binding HasWav}"
+                                            ToolTip.Tip="فایل صوتی خام"
+                                            Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).OpenFileCommand}"
+                                            CommandParameter="{Binding WavPath}" />
+                                    <Button Content="📝"
+                                            IsEnabled="{Binding HasTxt}"
+                                            ToolTip.Tip="متن خام Whisper"
+                                            Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).OpenFileCommand}"
+                                            CommandParameter="{Binding TxtPath}" />
+                                    <Button Content="📄"
+                                            IsEnabled="{Binding HasMd}"
+                                            ToolTip.Tip="یادداشت نهایی فرمت‌شده"
+                                            Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).OpenFileCommand}"
+                                            CommandParameter="{Binding MdPath}" />
+                                </StackPanel>
+
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

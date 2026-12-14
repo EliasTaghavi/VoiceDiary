@@ -1,0 +1,21 @@
+bin/
+obj/
+.idea/
+.vs/
+.vscode/
+.DS_Store
+*.user
+*.suo
+.env
+.env.*
+*.log
+
+# Local diary data and downloaded models
+Recordings/
+*.wav
+*.wav.txt
+*.db
+*.db-*
+settings.json
+*.bin
+*.gguf

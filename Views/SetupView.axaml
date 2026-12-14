@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:VoiceDiary.ViewModels"
+             x:Class="VoiceDiary.Views.SetupView"
+             x:DataType="vm:SetupViewModel">
+
+    <ScrollViewer Margin="16">
+        <StackPanel Spacing="20">
+
+            <!-- ۱) Homebrew -->
+            <Border Background="#44FFC107" CornerRadius="8" Padding="14" IsVisible="{Binding !IsHomebrewInstalled}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="۱) Homebrew (ابزار نصب پیش‌نیازها)" FontWeight="Bold" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12"
+                                Text="این یک‌بار لازمه و ممکنه رمز عبور مک رو بخواد. دکمه زیر رو بزن، Terminal باز می‌شه، منتظر بمون تا تمام بشه — برنامه خودش بعد از تمام‌شدن ادامه می‌ده." />
+                    <Button Content="باز کردن Terminal و نصب Homebrew" Command="{Binding OpenHomebrewInstallCommand}" />
+                    <TextBlock Text="در حال بررسی نصب شدن..." IsVisible="{Binding IsCheckingHomebrew}"
+                                FontSize="12" Foreground="Gray" />
+                </StackPanel>
+            </Border>
+
+            <!-- ۲) ffmpeg -->
+            <Border Background="#22808080" CornerRadius="8" Padding="14" IsVisible="{Binding IsHomebrewInstalled}">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="۲) ffmpeg (برای ضبط صدا)" FontWeight="Bold" />
+                        <TextBlock Text="✅" IsVisible="{Binding IsFfmpegInstalled}" />
+                    </StackPanel>
+                    <Button Content="نصب ffmpeg"
+                            Command="{Binding InstallFfmpegCommand}"
+                            IsVisible="{Binding !IsFfmpegInstalled}"
+                            IsEnabled="{Binding !IsInstallingFfmpeg}" />
+                    <TextBox Text="{Binding FfmpegLog}" IsReadOnly="True" AcceptsReturn="True"
+                              FontFamily="Menlo,Consolas,monospace" FontSize="11" Height="80"
+                              IsVisible="{Binding IsInstallingFfmpeg}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ۳) Whisper -->
+            <Border Background="#22808080" CornerRadius="8" Padding="14" IsVisible="{Binding IsHomebrewInstalled}">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="۳) Whisper (تبدیل صدا به متن)" FontWeight="Bold" />
+                        <TextBlock Text="✅" IsVisible="{Binding IsWhisperReady}" />
+                    </StackPanel>
+                    <TextBlock Text="مدل مورد نظر رو انتخاب کن:" FontSize="12" />
+                    <ComboBox ItemsSource="{Binding WhisperModels}"
+                              SelectedItem="{Binding SelectedWhisperModel}"
+                              IsEnabled="{Binding !IsWhisperReady}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding DisplayName}" />
+                                    <TextBlock Text="{Binding SizeLabel}" FontSize="10" Foreground="Gray" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Content="نصب Whisper و دانلود مدل"
+                            Command="{Binding InstallWhisperCommand}"
+                            IsVisible="{Binding !IsWhisperReady}"
+                            IsEnabled="{Binding !IsInstallingWhisper}" />
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding WhisperDownloadPercent}"
+                                  IsVisible="{Binding IsInstallingWhisper}" />
+                    <TextBox Text="{Binding WhisperLog}" IsReadOnly="True" AcceptsReturn="True"
+                              FontFamily="Menlo,Consolas,monospace" FontSize="11" Height="80"
+                              IsVisible="{Binding IsInstallingWhisper}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ۴) Ollama -->
+            <Border Background="#22808080" CornerRadius="8" Padding="14" IsVisible="{Binding IsHomebrewInstalled}">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="۴) Ollama (مدل زبانی برای فرمت‌دهی)" FontWeight="Bold" />
+                        <TextBlock Text="✅" IsVisible="{Binding IsOllamaReady}" />
+                    </StackPanel>
+                    <TextBox Text="{Binding OllamaModelInput}" PlaceholderText="gemma4:e4b-it-qat"
+                              IsEnabled="{Binding !IsOllamaReady}" />
+                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="Gray"
+                                Text="برای استفاده از سایر مدل‌ها می‌توانید به سایت https://ollama.com/search بروید و اسم مدل مورد نظر را انتخاب و در ورودی بالا وارد کنید." />
+                    <Button Content="نصب Ollama و دانلود مدل"
+                            Command="{Binding InstallOllamaCommand}"
+                            IsVisible="{Binding !IsOllamaReady}"
+                            IsEnabled="{Binding !IsInstallingOllama}" />
+                    <TextBox Text="{Binding OllamaLog}" IsReadOnly="True" AcceptsReturn="True"
+                              FontFamily="Menlo,Consolas,monospace" FontSize="11" Height="80"
+                              IsVisible="{Binding IsInstallingOllama}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ۵) مدل embedding برای جستجوی معنایی -->
+            <Border Background="#22808080" CornerRadius="8" Padding="14" IsVisible="{Binding IsHomebrewInstalled}">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="۵) مدل جستجوی معنایی (Embedding)" FontWeight="Bold" />
+                        <TextBlock Text="✅" IsVisible="{Binding IsEmbeddingReady}" />
+                    </StackPanel>
+                    <TextBox Text="{Binding EmbeddingModelInput}" PlaceholderText="bge-m3" />
+                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="Gray"
+                                Text="این مدل به برنامه کمک می‌کند خاطرات را بر اساس معنا (نه فقط کلمه) پیدا کند. مدل‌های چندزبانه‌ای مثل bge-m3 برای فارسی مناسب‌اند. برای استفاده از سایر مدل‌ها می‌توانید به سایت https://ollama.com/search بروید و اسم مدل مورد نظر را در ورودی بالا وارد کنید." />
+                    <Button Content="دانلود مدل"
+                            Command="{Binding InstallEmbeddingCommand}"
+                            IsEnabled="{Binding !IsInstallingEmbedding}" />
+                    <TextBox Text="{Binding EmbeddingLog}" IsReadOnly="True" AcceptsReturn="True"
+                              FontFamily="Menlo,Consolas,monospace" FontSize="11" Height="80"
+                              IsVisible="{Binding IsInstallingEmbedding}" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

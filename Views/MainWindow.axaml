@@ -1,0 +1,68 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:VoiceDiary.ViewModels"
+        xmlns:views="using:VoiceDiary.Views"
+        x:Class="VoiceDiary.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="دفترچه خاطرات صوتی"
+        Width="480" Height="520"
+        FontFamily="avares://VoiceDiary/Assets/Fonts#Vazirmatn"
+        WindowStartupLocation="CenterScreen">
+
+    <TabControl x:Name="RootTabs" SelectionChanged="OnTabSelectionChanged">
+
+        <TabItem Header="ضبط جدید" Tag="record">
+            <StackPanel VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="20"
+                        Margin="20">
+
+                <TextBlock Text="{Binding StatusText}"
+                            HorizontalAlignment="Center"
+                            FontSize="16"
+                            TextWrapping="Wrap" />
+
+                <Border IsEnabled="{Binding CanHoldRecord}" Background="#3478F6"
+                        CornerRadius="10"
+                        Padding="24,14"
+                        Cursor="Hand"
+                        HorizontalAlignment="Center"
+                        PointerPressed="OnRecordPressed"
+                        PointerReleased="OnRecordReleased"
+                        PointerCaptureLost="OnRecordCaptureLost">
+                    <TextBlock Text="🎙️ نگه دارید برای ضبط"
+                                Foreground="White"
+                                FontSize="15" />
+                </Border>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
+                    <Button Content="{Binding ToggleRecordingLabel}"
+                            Command="{Binding ToggleRecordingCommand}"
+                            IsEnabled="{Binding CanToggleRecord}" />
+                    <Button Content="⏹ پایان ضبط"
+                            Command="{Binding FinishRecordingCommand}"
+                            IsEnabled="{Binding CanFinishRecord}" />
+                </StackPanel>
+                <TextBlock Text="در حالت کلیکی، مکث و ادامه با همان دکمه است؛ پایان ضبط، تبدیل به متن را آغاز می‌کند."
+                           TextWrapping="Wrap" FontSize="12" MaxWidth="380" />
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="آرشیو" Tag="archive">
+            <views:ArchiveView DataContext="{Binding ArchiveViewModel}" />
+        </TabItem>
+
+        <TabItem Header="جستجو" Tag="search">
+            <views:SearchView DataContext="{Binding SearchViewModel}" />
+        </TabItem>
+
+        <TabItem Header="راه‌اندازی" Tag="setup">
+            <views:SetupView DataContext="{Binding SetupViewModel}" />
+        </TabItem>
+
+        <TabItem Header="تنظیمات" Tag="settings">
+            <views:SettingsView DataContext="{Binding SettingsViewModel}" />
+        </TabItem>
+
+    </TabControl>
+
+</Window>
