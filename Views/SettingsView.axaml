@@ -1,16 +1,21 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:vm="using:VoiceDiary.ViewModels" x:Class="VoiceDiary.Views.SettingsView" x:DataType="vm:SettingsViewModel">
+ <UserControl.Resources>
+  <DataTemplate x:Key="ChoiceLabel" x:DataType="vm:SettingsChoice">
+   <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+  </DataTemplate>
+ </UserControl.Resources>
  <UserControl.Styles>
   <Style Selector="Border.panel">
    <Setter Property="CornerRadius" Value="13"/><Setter Property="BorderThickness" Value="1"/>
    <Setter Property="BorderBrush" Value="#41839AC0"/><Setter Property="Padding" Value="18,4"/>
    <Setter Property="BoxShadow" Value="0 2 5 0 #0B003890"/>
   </Style>
-  <Style Selector="Grid.row"><Setter Property="MinHeight" Value="53"/></Style>
+  <Style Selector="Grid.row"><Setter Property="FlowDirection" Value="{DynamicResource UI.Direction}"/><Setter Property="MinHeight" Value="53"/></Style>
   <Style Selector="Grid.row > TextBlock">
    <Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/>
-   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Right"/>
-   <Setter Property="Margin" Value="0,0,14,0"/>
+   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Left"/>
+   <Setter Property="Margin" Value="12,0"/>
   </Style>
   <Style Selector="Path.symbol">
    <Setter Property="Width" Value="23"/><Setter Property="Height" Value="23"/><Setter Property="Stretch" Value="Uniform"/>
@@ -18,16 +23,16 @@
    <Setter Property="StrokeLineCap" Value="Round"/><Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
   <Style Selector="ComboBox"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="CornerRadius" Value="7"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
-  <Style Selector="TextBlock.section"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="20"/></Style>
+  <Style Selector="TextBlock.section"><Setter Property="HorizontalAlignment" Value="{DynamicResource UI.Align}"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="20"/></Style>
   <Style Selector="Button.chosen"><Setter Property="Background" Value="#4168A9FF"/><Setter Property="BorderBrush" Value="#8076ADFF"/></Style>
   <Style Selector="UniformGrid Button"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="CornerRadius" Value="6"/></Style>
   <Style Selector="Expander"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="FlowDirection" Value="{DynamicResource UI.Direction}"/></Style>
  </UserControl.Styles>
  <ScrollViewer>
   <StackPanel Margin="24,20" Spacing="10">
-   <Grid>
-    <TextBlock Text="{DynamicResource UI.Settings}" FontSize="29" FontWeight="Bold" HorizontalAlignment="Right"/>
-    <Border Background="#191FA963" Padding="12,6" CornerRadius="9" HorizontalAlignment="Left" VerticalAlignment="Center">
+   <Grid ColumnDefinitions="*,Auto" FlowDirection="{DynamicResource UI.Direction}">
+    <TextBlock Text="{DynamicResource UI.Settings}" FontSize="29" FontWeight="Bold"/>
+    <Border Grid.Column="1" Background="#191FA963" Padding="12,6" CornerRadius="9" HorizontalAlignment="Left" VerticalAlignment="Center">
      <StackPanel Orientation="Horizontal" Spacing="8">
       <Path Name="Check" Stroke="#12A04B" StrokeThickness="1.7" Data="M1 10 A9 9 0 1 0 19 10 A9 9 0 1 0 1 10 M5 10 L9 14 L15 6"/>
       <TextBlock Text="{Binding SaveStatus}"/>
@@ -37,49 +42,65 @@
    <TextBlock Classes="section" Text="{DynamicResource UI.Appearanceandlanguage}"/>
    <Border Classes="panel">
     <StackPanel>
-     <Grid Classes="row" ColumnDefinitions="*,1.1*,Auto">
-      <TextBox Text="{Binding DisplayName}" MaxLength="48" TextAlignment="Right" VerticalAlignment="Center" CornerRadius="7"/>
+     <Grid Classes="row" ColumnDefinitions="Auto,1.05*,*">
+      <TextBox Grid.Column="2" Text="{Binding DisplayName}" MaxLength="48" FlowDirection="{DynamicResource UI.Direction}" VerticalAlignment="Center" CornerRadius="7"/>
       <TextBlock Grid.Column="1" Text="{DynamicResource UI.Displayname}"/>
-      <Path Classes="symbol" Grid.Column="2" Data="M6 6 A6 6 0 1 0 18 6 A6 6 0 1 0 6 6 M2 23 C2 10 22 10 22 23"/>
+      <Path Classes="symbol" Grid.Column="0" Data="M6 6 A6 6 0 1 0 18 6 A6 6 0 1 0 6 6 M2 23 C2 10 22 10 22 23"/>
      </Grid>
      <Border Height="1" Background="#29839AC0"/>
-     <Grid Classes="row" ColumnDefinitions="*,1.1*,Auto">
-      <UniformGrid Columns="3" Name="Themes" VerticalAlignment="Center">
+     <Grid Classes="row" ColumnDefinitions="Auto,1.05*,*">
+      <UniformGrid Grid.Column="2" Columns="3" Name="Themes" VerticalAlignment="Center">
        <Button Tag="System" Click="ChooseTheme" Content="{DynamicResource UI.System}"/>
        <Button Tag="Dark" Click="ChooseTheme" Content="{DynamicResource UI.Dark}"/>
        <Button Tag="Light" Click="ChooseTheme" Content="{DynamicResource UI.Light}"/>
       </UniformGrid>
       <TextBlock Grid.Column="1" Text="{DynamicResource UI.Theme}"/>
-      <Path Classes="symbol" Grid.Column="2" Data="M12 1 A11 11 0 1 0 12 23 Q16 22 14 18 Q12 14 18 14 Q26 14 22 7 Q19 1 12 1 M6 10h1 M10 6h1 M16 7h1"/>
+      <Path Classes="symbol" Grid.Column="0" Data="M12 1 A11 11 0 1 0 12 23 Q16 22 14 18 Q12 14 18 14 Q26 14 22 7 Q19 1 12 1 M6 10h1 M10 6h1 M16 7h1"/>
      </Grid>
      <Border Height="1" Background="#29839AC0"/>
-     <Grid Classes="row" ColumnDefinitions="*,1.1*,Auto">
-      <ComboBox SelectedIndex="{Binding LanguageIndex, Mode=TwoWay}"><ComboBoxItem Content="فارسی"/><ComboBoxItem Content="English"/></ComboBox>
+     <Grid Classes="row" ColumnDefinitions="Auto,1.05*,*">
+      <ComboBox Grid.Column="2" SelectedIndex="{Binding LanguageIndex, Mode=TwoWay}"><ComboBoxItem Content="فارسی"/><ComboBoxItem Content="English"/></ComboBox>
       <TextBlock Grid.Column="1" Text="{DynamicResource UI.Applanguage}"/>
-      <Path Classes="symbol" Grid.Column="2" Data="M1 16 L7 1 L13 16 M3 11 H11 M13 8 H25 M19 4 V8 M22 8 Q21 18 13 23 M15 12 Q17 20 25 23"/>
+      <Path Classes="symbol" Grid.Column="0" Data="M1 16 L7 1 L13 16 M3 11 H11 M13 8 H25 M19 4 V8 M22 8 Q21 18 13 23 M15 12 Q17 20 25 23"/>
      </Grid>
      <Border Height="1" Background="#29839AC0"/>
-     <Grid Classes="row" ColumnDefinitions="*,1.1*,Auto">
-      <ComboBox SelectedIndex="{Binding Calendar, Mode=TwoWay}"><ComboBoxItem Content="{DynamicResource UI.Persian}"/><ComboBoxItem Content="{DynamicResource UI.Gregorian}"/></ComboBox>
+     <Grid Classes="row" ColumnDefinitions="Auto,1.05*,*">
+      <ComboBox Grid.Column="2" ItemTemplate="{StaticResource ChoiceLabel}" ItemsSource="{Binding CalendarOptions}" SelectedIndex="{Binding Calendar, Mode=TwoWay}"/>
       <TextBlock Grid.Column="1" Text="{DynamicResource UI.Calendar}"/>
-      <Path Classes="symbol" Grid.Column="2" Data="M2 4 H22 V22 H2 Z M2 10 H22 M7 1 V7 M17 1 V7"/>
+      <Path Classes="symbol" Grid.Column="0" Data="M2 4 H22 V22 H2 Z M2 10 H22 M7 1 V7 M17 1 V7"/>
      </Grid>
     </StackPanel>
    </Border>
    <TextBlock Classes="section" Text="{DynamicResource UI.Recording}"/>
    <Border Classes="panel">
     <StackPanel>
-     <Grid Classes="row" ColumnDefinitions="*,1.1*,Auto">
-      <ComboBox ItemsSource="{Binding Inputs}" SelectedIndex="{Binding Input, Mode=TwoWay}"/>
+     <Grid Classes="row" ColumnDefinitions="Auto,1.05*,*">
+      <ComboBox Grid.Column="2" ItemsSource="{Binding Inputs}" SelectedIndex="{Binding Input, Mode=TwoWay}"/>
       <TextBlock Grid.Column="1" Text="{DynamicResource UI.Microphone}"/>
-      <Path Classes="symbol" Grid.Column="2" Data="M7 5 A4 4 0 1 1 15 5 V12 A4 4 0 1 1 7 12 Z M3 11 A8 8 0 0 0 19 11 M11 19 V24 M6 24 H16"/>
+      <Path Classes="symbol" Grid.Column="0" Data="M7 5 A4 4 0 1 1 15 5 V12 A4 4 0 1 1 7 12 Z M3 11 A8 8 0 0 0 19 11 M11 19 V24 M6 24 H16"/>
      </Grid>
      <Border Height="1" Background="#29839AC0"/>
-     <Grid Classes="row" ColumnDefinitions="*,1.1*,Auto">
-      <ComboBox ItemsSource="{Binding SpeechOptions}" SelectedIndex="{Binding Speech, Mode=TwoWay}"/>
-      <TextBlock Grid.Column="1" Text="{DynamicResource UI.Speechlanguage}"/>
-      <Path Classes="symbol" Grid.Column="2" Data="M1 9 V15 M6 4 V20 M11 1 V23 M16 5 V19 M21 9 V15"/>
+     <Grid Classes="row" ColumnDefinitions="Auto,1.05*,*">
+      <ComboBox Grid.Column="2" ItemTemplate="{StaticResource ChoiceLabel}" ItemsSource="{Binding QualityOptions}"
+                SelectedIndex="{Binding QualityIndex, Mode=TwoWay}" ToolTip.Tip="{DynamicResource UI.QualityHint}"/>
+      <TextBlock Grid.Column="1" Text="{DynamicResource UI.RecordingQuality}" TextWrapping="Wrap"/>
+      <Path Classes="symbol" Grid.Column="0" Data="M2 9 V15 M7 5 V19 M12 1 V23 M17 6 V18 M22 10 V14"/>
      </Grid>
+     <Border Height="1" Background="#29839AC0"/>
+     <Grid Classes="row" ColumnDefinitions="Auto,1.05*,*">
+      <ComboBox Grid.Column="2" ItemTemplate="{StaticResource ChoiceLabel}" ItemsSource="{Binding SpeechOptions}" SelectedIndex="{Binding Speech, Mode=TwoWay}"/>
+      <TextBlock Grid.Column="1" Text="{DynamicResource UI.Speechlanguage}"/>
+      <Path Classes="symbol" Grid.Column="0" Data="M1 9 V15 M6 4 V20 M11 1 V23 M16 5 V19 M21 9 V15"/>
+     </Grid>
+     <Border Height="1" Background="#29839AC0"/>
+     <StackPanel FlowDirection="{DynamicResource UI.Direction}" Margin="0,8" Spacing="6">
+      <CheckBox IsChecked="{Binding EnhanceVoice, Mode=TwoWay}" Content="{DynamicResource UI.EnhanceVoice}"/>
+      <TextBlock Text="{DynamicResource UI.EnhanceHint}" TextWrapping="Wrap" FontSize="13" Opacity=".76"/>
+      <CheckBox IsChecked="{Binding UseVad, Mode=TwoWay}" IsEnabled="{Binding VadInstalled}" Content="{DynamicResource UI.UseVad}"/>
+      <Button IsVisible="{Binding !VadInstalled}" Command="{Binding InstallVadCommand}" Content="{DynamicResource UI.InstallVad}"/>
+      <TextBlock Text="{Binding VadMessage}" TextWrapping="Wrap" IsVisible="{Binding VadMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+      <TextBlock Text="{DynamicResource UI.PromptHint}" TextWrapping="Wrap" FontSize="13" Opacity=".76"/>
+     </StackPanel>
     </StackPanel>
    </Border>
    <Expander Name="WeatherPanel">
@@ -101,7 +122,7 @@
       <Button Content="{DynamicResource UI.Turnoffandclear}" Command="{Binding Weather.DisableCommand}" Margin="4"/>
      </WrapPanel>
      <TextBlock Text="{DynamicResource UI.Refreshinterval}"/>
-     <ComboBox ItemsSource="{Binding Intervals}" SelectedIndex="{Binding Interval, Mode=TwoWay}"/>
+     <ComboBox ItemTemplate="{StaticResource ChoiceLabel}" ItemsSource="{Binding Intervals}" SelectedIndex="{Binding Interval, Mode=TwoWay}"/>
      <TextBlock Text="{Binding Weather.LastUpdate}"/>
      <TextBlock Text="{Binding Weather.Message}" TextWrapping="Wrap"/>
     </StackPanel>
@@ -127,6 +148,45 @@
    <Expander>
     <Expander.Header>
      <StackPanel Orientation="Horizontal" Spacing="12">
+      <Path Classes="symbol" Data="M3 3 H17 L22 8 V22 H3 Z M7 3 V10 H17 V3 M7 22 V14 H18 V22"/>
+      <TextBlock Text="{DynamicResource UI.BackupTitle}" FontWeight="Bold"/>
+     </StackPanel>
+    </Expander.Header>
+    <StackPanel Spacing="10">
+     <StackPanel Spacing="9" IsEnabled="{Binding !BackupBusy}">
+      <CheckBox Content="{DynamicResource UI.BackupDaily}" IsChecked="{Binding DailyBackup, Mode=TwoWay}"/>
+      <TextBlock Text="{DynamicResource UI.BackupHint}" TextWrapping="Wrap" Opacity=".8"/>
+      <SelectableTextBlock Text="{Binding BackupFolder}" TextWrapping="Wrap" FlowDirection="LeftToRight"/>
+      <WrapPanel>
+       <Button Content="{DynamicResource UI.BackupChoose}" Click="ChooseBackupFolder" Margin="4"/>
+       <Button Content="{DynamicResource UI.BackupNow}" Command="{Binding BackupNowCommand}" Margin="4"/>
+       <Button Content="{DynamicResource UI.BackupSelect}" Click="ChooseBackupFile" Margin="4"/>
+      </WrapPanel>
+      <Border Background="#15819AE3" Padding="12" CornerRadius="10"
+              IsVisible="{Binding RestoreFile, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+       <StackPanel Spacing="8">
+        <SelectableTextBlock Text="{Binding RestoreFile}" FlowDirection="LeftToRight" TextWrapping="Wrap"/>
+        <TextBlock Text="{DynamicResource UI.BackupMerge}" TextWrapping="Wrap"/>
+        <SelectableTextBlock Text="{Binding Folder}" FlowDirection="LeftToRight" TextWrapping="Wrap"/>
+        <WrapPanel>
+         <Button Content="{DynamicResource UI.BackupRestore}" Command="{Binding RestoreBackupCommand}" Margin="4"/>
+         <Button Content="{DynamicResource UI.Cancel}" Command="{Binding DismissRestoreCommand}" Margin="4"/>
+        </WrapPanel>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+     <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding BackupBusy}">
+      <ProgressBar Height="4" IsIndeterminate="{Binding BackupBusy}" Margin="8" VerticalAlignment="Center"/>
+      <Button Grid.Column="1" Content="{DynamicResource UI.Cancel}" Command="{Binding CancelBackupCommand}"/>
+     </Grid>
+     <TextBlock Text="{Binding LastBackup}" TextWrapping="Wrap" Opacity=".8"/>
+     <SelectableTextBlock Text="{Binding BackupMessage}" TextWrapping="Wrap"
+        IsVisible="{Binding BackupMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+    </StackPanel>
+   </Expander>
+   <Expander>
+    <Expander.Header>
+     <StackPanel Orientation="Horizontal" Spacing="12">
       <Path Classes="symbol" Data="M12 1 L22 5 V10 Q22 18 12 24 Q2 18 2 10 V5 Z M7 12 L11 16 L17 9"/>
       <TextBlock Text="{DynamicResource UI.Privacy}" FontWeight="Bold"/>
      </StackPanel>
@@ -137,7 +197,7 @@
      <TextBlock TextWrapping="Wrap" Text="{DynamicResource UI.Label20}"/>
     </StackPanel>
    </Expander>
-   <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" TextAlignment="Right"/>
+   <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" FlowDirection="{DynamicResource UI.Direction}"/>
   </StackPanel>
  </ScrollViewer>
 </UserControl>

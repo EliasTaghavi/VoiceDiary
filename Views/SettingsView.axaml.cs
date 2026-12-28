@@ -50,6 +50,34 @@ public partial class SettingsView : UserControl
         catch(Exception ex) { vm.Notice=ex.Message; }
     }
 
+    private async void ChooseBackupFolder(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not SettingsViewModel vm || TopLevel.GetTopLevel(this) is not { } top) return;
+        try
+        {
+            var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+                { AllowMultiple = false, Title = UiLanguage.Get("BackupChoose") });
+            if (folders.Count > 0 && folders[0].TryGetLocalPath() is string path) vm.SetBackupFolder(path);
+        }
+        catch (Exception ex) { vm.Notice = ex.Message; }
+    }
+
+    private async void ChooseBackupFile(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not SettingsViewModel vm || TopLevel.GetTopLevel(this) is not { } top) return;
+        try
+        {
+            var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = UiLanguage.Get("BackupSelect"),
+                AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType("VoiceDiary ZIP") { Patterns = ["*.zip"] }]
+            });
+            if (files.Count > 0 && files[0].TryGetLocalPath() is string path) vm.RestoreFile = path;
+        }
+        catch (Exception ex) { vm.Notice = ex.Message; }
+    }
+
     private void OpenFolder(object? sender,RoutedEventArgs e)
     {
         if(DataContext is not SettingsViewModel vm) return;

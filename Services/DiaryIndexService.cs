@@ -27,6 +27,7 @@ public class DiaryIndexService
 
     private readonly OllamaService _ollama;
     private readonly string _dbPath;
+    private readonly SemaphoreSlim _writer = new(1, 1);
     private readonly object _cacheLock = new();
     private List<CachedChunk>? _cache;
     private string? _cacheModel;
@@ -53,7 +54,9 @@ public class DiaryIndexService
         LastError = null;
         if (!EnsureInitialized()) return false;
 
-        RemoveMissing(entries.Where(e => File.Exists(e.MdPath)).Select(KeyOf).ToHashSet());
+        await _writer.WaitAsync(ct);
+        try { RemoveMissing(entries.Where(e => File.Exists(e.MdPath)).Select(KeyOf).ToHashSet()); }
+        finally { _writer.Release(); }
 
         var done = 0;
         foreach (var entry in entries)
@@ -67,6 +70,13 @@ public class DiaryIndexService
     }
 
     public async Task<bool> IndexEntryAsync(DiaryEntry entry, CancellationToken ct = default)
+    {
+        await _writer.WaitAsync(ct);
+        try { return await IndexCoreAsync(entry, ct); }
+        finally { _writer.Release(); }
+    }
+
+    private async Task<bool> IndexCoreAsync(DiaryEntry entry, CancellationToken ct)
     {
         LastError = null;
         if (!EnsureInitialized()) return false;
@@ -297,7 +307,14 @@ public class DiaryIndexService
 
     // ───────────────────────── دیتابیس ─────────────────────────
 
+    private readonly object _initLock = new();
+
     private bool EnsureInitialized()
+    {
+        lock (_initLock) return InitializeCore();
+    }
+
+    private bool InitializeCore()
     {
         if (_initialized) return true;
 

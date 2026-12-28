@@ -31,8 +31,8 @@
   <Style Selector="Button.audio.playing Path.pause"><Setter Property="IsVisible" Value="True"/></Style>
  </UserControl.Styles>
  <Grid Margin="20,22,16,8" RowDefinitions="Auto,Auto,*,Auto">
-  <Grid ColumnDefinitions="Auto,*,Auto">
-   <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+  <Grid ColumnDefinitions="Auto,*,Auto" FlowDirection="{DynamicResource UI.Direction}">
+   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
     <ToggleButton Width="42" Height="36" CornerRadius="8" Padding="0" HorizontalContentAlignment="Center"
                   VerticalContentAlignment="Center" Background="Transparent" BorderBrush="#608099B0"
                   IsChecked="{Binding Favorites, Mode=TwoWay}" ToolTip.Tip="{DynamicResource UI.Favorites}" AutomationProperties.Name="{DynamicResource UI.Favorites}">
@@ -46,11 +46,11 @@
     <ToggleButton Content="{DynamicResource UI.Trash}" IsChecked="{Binding Trash, Mode=TwoWay}"/>
     <ToggleButton Name="Filters" Content="{DynamicResource UI.Filter}"/>
    </StackPanel>
-   <StackPanel Grid.Column="2" Spacing="8">
-    <TextBlock Text="{DynamicResource UI.Timeline}" HorizontalAlignment="{DynamicResource UI.Align}" FontSize="30" FontWeight="Bold"/>
-    <StackPanel Orientation="Horizontal" Spacing="4">
+   <StackPanel Spacing="8">
+    <TextBlock Text="{DynamicResource UI.Timeline}" HorizontalAlignment="Left" FontSize="30" FontWeight="Bold"/>
+    <StackPanel Orientation="Horizontal" Spacing="4" FlowDirection="LeftToRight">
      <Button Content="‹" Command="{Binding MonthCommand}" CommandParameter="prev"/>
-     <Button Content="{Binding MonthLabel}" Command="{Binding MonthCommand}" CommandParameter="all" ToolTip.Tip="{DynamicResource UI.AllMonths}"/>
+     <Button FlowDirection="{DynamicResource UI.Direction}" Content="{Binding MonthLabel}" Command="{Binding MonthCommand}" CommandParameter="all" ToolTip.Tip="{DynamicResource UI.AllMonths}"/>
      <Button Content="›" Command="{Binding MonthCommand}" CommandParameter="next"/>
     </StackPanel>
    </StackPanel>
@@ -80,7 +80,8 @@
        <TextBlock Text="{Binding Date}" HorizontalAlignment="{DynamicResource UI.Align}" FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
        <Border Grid.Row="1" CornerRadius="16" Padding="18,12" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" BorderBrush="#307498BF" BorderThickness="1" BoxShadow="0 2 6 0 #10003890">
         <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
-         <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
+         <Grid ColumnDefinitions="*,Auto" FlowDirection="{DynamicResource UI.Direction}">
+         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" FlowDirection="LeftToRight">
           <Button Content="•••" Background="Transparent">
            <Button.Flyout>
             <Flyout><StackPanel Spacing="6">
@@ -96,7 +97,8 @@
            <Path Classes="heart" Classes.filled="{Binding Favorite}"/>
           </Button>
          </StackPanel>
-         <TextBlock PointerPressed="OpenDetails" Cursor="Hand" ToolTip.Tip="{DynamicResource UI.Manage}" Text="{Binding Title}" Margin="100,0,0,0" TextAlignment="Right" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="19" FontWeight="Bold"/>
+         <TextBlock PointerPressed="OpenDetails" Cursor="Hand" ToolTip.Tip="{DynamicResource UI.Manage}" Text="{Binding DisplayTitle}" Margin="0,0,8,0" FlowDirection="{DynamicResource UI.Direction}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="19" FontWeight="Bold"/>
+         </Grid>
          <TextBlock Grid.Row="1" Text="{Binding Weather}" HorizontalAlignment="{DynamicResource UI.Align}" Opacity="0.75"/>
          <TextBlock Grid.Row="2" Text="{Binding Preview}" FlowDirection="{DynamicResource UI.Direction}" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
          <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,6">
@@ -111,7 +113,7 @@
            </Grid>
           </Button>
          </Grid>
-         <TextBlock Grid.Row="4" Text="{Binding Tags}" HorizontalAlignment="{DynamicResource UI.Align}" Foreground="#4383DD" TextTrimming="CharacterEllipsis"/>
+         <TextBlock Grid.Row="4" Text="{Binding Tags}" FlowDirection="{DynamicResource UI.Direction}" HorizontalAlignment="{DynamicResource UI.Align}" Foreground="#4383DD" TextTrimming="CharacterEllipsis"/>
         </Grid>
        </Border>
       </Grid>

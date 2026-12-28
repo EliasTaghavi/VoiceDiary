@@ -44,7 +44,14 @@ public partial class ModelRow : ViewModelBase
         Ready = choice.Installed;
         CanApply = !Ready || !active;
         Action = Ready ? UiLanguage.Get("Activate") : UiLanguage.Get("Install");
-        Caption = (choice.Recommended ? UiLanguage.Get("Recommended") : "") + choice.Size + (active && Ready ? UiLanguage.Get("ActiveSuffix") : "");
+        var size = UiLanguage.Translate(choice.Size);
+        if (!AppSettings.UseEnglish && (size.EndsWith(" GB") || size.EndsWith(" MB")))
+        {
+            var number = size[..^3].Replace("~", "حدود ").Replace('.', '٫');
+            size = string.Concat(number.Select(c => char.IsAsciiDigit(c) ? (char)('۰' + c - '0') : c))
+                + (size.EndsWith(" GB") ? " گیگابایت" : " مگابایت");
+        }
+        Caption = (choice.Recommended ? UiLanguage.Get("Recommended") : "") + size + (active && Ready ? UiLanguage.Get("ActiveSuffix") : "");
     }
 }
 

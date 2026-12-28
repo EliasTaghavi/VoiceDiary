@@ -12,6 +12,7 @@ namespace VoiceDiary.Services;
 public sealed record MemoryCard(string Key, string Title, string Preview, string Weather, bool Favorite,
     string Duration, string Tags, DiaryEntry Entry)
 {
+    public string DisplayTitle => Title == "خاطرهٔ صوتی" && Preview.Length == 0 && Tags.Length == 0 ? UiLanguage.Get("AudioTitle") : Title;
     public string Date => PersianDate.Format(Entry.Timestamp);
 }
 
@@ -106,7 +107,7 @@ public sealed partial class TimelineStore
         var preview = string.Join(" ", lines.Skip(first.Length > 48 ? 0 : 1));
         var tags = string.Join("  ", TextNormalizer.Tokenize( string.Join(" ",lines)).GroupBy(x=>x)
             .OrderByDescending(g=>g.Count()).Take(3).Select(g=>"#"+g.Key));
-        var duration = TimeSpan.FromSeconds(Math.Max(0,new FileInfo(entry.WavPath).Length-78)/32000d);
+        var duration = AudioDuration(entry.WavPath);
         using var cmd = db.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = """
@@ -128,6 +129,8 @@ public sealed partial class TimelineStore
         cmd.Parameters.AddWithValue("$md",md);
         cmd.ExecuteNonQuery();
     }
+
+    internal static TimeSpan AudioDuration(string path) => WaveInfo.Read(path).Duration;
 
     public async Task UpdateAsync(string path, string? weather)
     {

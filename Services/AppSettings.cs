@@ -22,7 +22,10 @@ public static class AppSettings
         Converters = { new JsonStringEnumConverter() },
     };
 
-    private static string _whisperModelPath = Path.Combine(ModelsDirectory, "ggml-large-v3-turbo.bin");
+    private static string _whisperModelPath = Path.Combine(ModelsDirectory,
+        !File.Exists(Path.Combine(ModelsDirectory, "ggml-large-v3-turbo.bin")) &&
+        File.Exists(Path.Combine(ModelsDirectory, "ggml-large-v3.bin"))
+            ? "ggml-large-v3.bin" : "ggml-large-v3-turbo.bin");
     private static string _ollamaModelName = "gemma4:e4b-it-qat";
     private static string _embeddingModelName = "bge-m3";
     private static ThemeMode _themeMode = ThemeMode.System;
@@ -36,8 +39,19 @@ public static class AppSettings
     public sealed class Preferences
     {
         public string[] Folders { get; set; } = [];
+        public bool DailyBackup { get; set; }
+        public string BackupFolder { get; set; } = "";
+        public DateTimeOffset? LastBackupUtc { get; set; }
         public bool Gregorian { get; set; }
+        public bool EnhanceVoice { get; set; }
+        public bool UseVad { get; set; } = true;
         public string Speech { get; set; } = "fa";
+        private int _sampleRate = 48000;
+        public int SampleRate
+        {
+            get => _sampleRate;
+            set => _sampleRate = value is 16000 or 32000 or 48000 ? value : 48000;
+        }
         public string Microphone { get; set; } = "";
         public int WeatherMinutes { get; set; } = 60;
         public bool WeatherPaused { get; set; }

@@ -12,8 +12,7 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     private readonly AudioRecorderService _recorder = new();
     public float Level => _recorder.Level;
-    private readonly TranscriptionService _transcriber = new();
-    private readonly OllamaService _ollama = new();
+
 
     public ArchiveViewModel ArchiveViewModel { get; } = new();
     public SetupViewModel SetupViewModel { get; } = new();
@@ -25,25 +24,83 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel()
     {
-        _index = new DiaryIndexService(_ollama);
-        SearchViewModel = new SearchViewModel(_index, _ollama);
+        var searchModel = new OllamaService();
+        _index = new DiaryIndexService(searchModel);
+        SearchViewModel = new SearchViewModel(_index, searchModel);
+    }
+
+    [ObservableProperty] private bool _hasPending;
+    [ObservableProperty] private string _details = "";
+    public bool CanRecover => !IsRecording && !IsManualSession && !IsProcessing;
+    public bool CaptureEnded => IsRecording && !IsProcessing && _recorder.CaptureEnded;
+    private int _scan;
+    private bool _saving;
+    public bool Saving => IsProcessing;
+
+    public async Task ScanPendingAsync()
+    {
+        var generation = ++_scan;
+        var folders = AppSettings.AllFolders;
+        try
+        {
+            var pending = await Task.Run(() => RecordingSession.Pending(folders).Any());
+            if (generation == _scan) HasPending = pending;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (generation == _scan) { HasPending = true; Details = ex.Message; }
+        }
+    }
+
+    [RelayCommand]
+    private async Task RecoverAsync()
+    {
+        if (!CanRecover) return;
+        IsProcessing = _saving = true;
+        Details = "";
+        StatusText = UiLanguage.Get("Recovering");
+        try
+        {
+            var folders = AppSettings.AllFolders;
+            var paths = await Task.Run(() => RecordingSession.Pending(folders).ToArray());
+            foreach (var path in paths)
+            {
+                try
+                {
+                    var wav = await Task.Run(() => RecordingSession.Recover(path));
+                    await QueueRecordingAsync(wav, null);
+                }
+                catch (Exception ex) { Details += Path.GetFileName(path) + " — " + ex.Message + Environment.NewLine; }
+            }
+            StatusText = UiLanguage.Get(Details.Length > 0 ? "RecoveryFailed" : paths.Length > 0 ? "Recovered" : "Hold");
+            ArchiveViewModel.RefreshIfOpened();
+        }
+        catch (Exception ex) { Details = ex.Message; StatusText = UiLanguage.Get("RecoveryFailed"); }
+        finally
+        {
+            _saving = IsProcessing = false;
+            await ScanPendingAsync();
+        }
     }
 
     [ObservableProperty]
     private string _statusText = UiLanguage.Get("Hold");
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanRecover))]
     private bool _isRecording;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanHoldRecord))]
     [NotifyPropertyChangedFor(nameof(CanToggleRecord))]
     [NotifyPropertyChangedFor(nameof(CanFinishRecord))]
+    [NotifyPropertyChangedFor(nameof(CanRecover))]
     private bool _isProcessing;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanHoldRecord))]
     [NotifyPropertyChangedFor(nameof(CanFinishRecord))]
+    [NotifyPropertyChangedFor(nameof(CanRecover))]
     private bool _isManualSession;
 
     [ObservableProperty]
@@ -62,6 +119,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private void StartRecording()
     {
         if (!CanHoldRecord || IsRecording) return;
+        Details = "";
         if (_recorder.StartRecording(out var error))
         {
             IsRecording = true;
@@ -69,7 +127,8 @@ public partial class MainWindowViewModel : ViewModelBase
         }
         else
         {
-            StatusText = $"{UiLanguage.Get("Error")}{error}";
+            Details = error ?? "";
+            StatusText = UiLanguage.Get("CaptureFailed");
         }
     }
 
@@ -80,17 +139,20 @@ public partial class MainWindowViewModel : ViewModelBase
         if (IsManualSession && !IsPaused)
         {
             IsProcessing = true;
+            _saving = true;
             try
             {
                 var ok = await _recorder.PauseRecordingAsync();
                 IsRecording = false;
-                IsPaused = true;
-                StatusText = ok ? UiLanguage.Get("Paused") : $"{UiLanguage.Get("RecordError")}{_recorder.LastError}";
+                IsPaused = IsManualSession = ok;
+                StatusText = UiLanguage.Get(ok ? "Paused" : "CaptureFailed");
+                if (!ok) { Details = _recorder.LastError ?? ""; await ScanPendingAsync(); }
             }
-            finally { IsProcessing = false; }
+            finally { _saving = IsProcessing = false; }
             return;
         }
 
+        Details = "";
         if (_recorder.StartRecording(out var error))
         {
             IsManualSession = true;
@@ -98,7 +160,13 @@ public partial class MainWindowViewModel : ViewModelBase
             IsRecording = true;
             StatusText = UiLanguage.Get("RecordingHint");
         }
-        else StatusText = $"{UiLanguage.Get("Error")}{error}";
+        else
+        {
+            IsPaused = IsManualSession = false;
+            Details = error ?? "";
+            StatusText = UiLanguage.Get("CaptureFailed");
+            await ScanPendingAsync();
+        }
     }
 
     [RelayCommand]
@@ -114,9 +182,9 @@ public partial class MainWindowViewModel : ViewModelBase
         await CompleteRecordingAsync();
     }
 
-    private async Task CompleteRecordingAsync()
+    public async Task<bool> CompleteRecordingAsync(bool closing = false)
     {
-        IsProcessing = true;
+        IsProcessing = _saving = true;
         try
         {
             StatusText = UiLanguage.Get("Stopping");
@@ -126,86 +194,39 @@ public partial class MainWindowViewModel : ViewModelBase
             IsPaused = false;
             if (wavPath is null)
             {
-                StatusText = $"{UiLanguage.Get("RecordingFailed")}\n{_recorder.LastError}";
-                return;
+                StatusText = UiLanguage.Get("CaptureFailed");
+                Details = _recorder.LastError ?? "";
+                await ScanPendingAsync();
+                return false;
             }
+            _saving = false;
             var sky = SettingsViewModel.Weather.Enabled && !AppSettings.Options.SkipWeatherHistory ? SettingsViewModel.Weather.Snapshot : null;
-            try { await ProcessRecordingAsync(wavPath); }
-            finally
-            {
-                await TimelineStore.Shared.UpdateAsync(wavPath, sky == null ? null : sky.Icon + " " + sky.Text.Split('\n')[0]);
-                ArchiveViewModel.RefreshIfOpened();
-                _ = EnrichAsync(Path.GetFileNameWithoutExtension(wavPath));
-            }
+            StatusText = UiLanguage.Get("AudioSaved");
+            await QueueRecordingAsync(wavPath, sky == null ? null : sky.Icon + " " + sky.Text.Split('\n')[0], closing);
+            return true;
         }
         catch (Exception ex)
         {
-            StatusText = $"{UiLanguage.Get("Error")}{ex.Message}";
+            Details = ex.Message;
+            StatusText = UiLanguage.Get(_saving ? "CaptureFailed" : "AudioSaved");
+            await ScanPendingAsync();
+            return false;
         }
         finally
         {
             IsRecording = false;
             IsManualSession = false;
             IsPaused = false;
-            IsProcessing = false;
+            _saving = IsProcessing = false;
         }
     }
 
     public void Localize()
     {
         StatusText = UiLanguage.Translate(StatusText);
+        RefreshQueueLabels();
         OnPropertyChanged(nameof(ToggleRecordingLabel));
     }
 
     public event Action? MetadataChanged;
-
-    private async Task EnrichAsync(string key)
-    {
-        try
-        {
-            var store = TimelineStore.Shared;
-            var original = await store.DetailsAsync(key);
-            if (string.IsNullOrWhiteSpace(original.Markdown)) return;
-            var suggested = await TimelineStore.SuggestAsync(original, default);
-            await store.EditAsync(key,original,suggested);
-            ArchiveViewModel.RefreshIfOpened();
-            MetadataChanged?.Invoke();
-        }
-        catch (Exception ex)
-        {
-            // The recording remains usable with its local preview if Ollama is unavailable.
-            System.Diagnostics.Debug.WriteLine(ex.GetType().Name);
-        }
-    }
-
-    private async Task ProcessRecordingAsync(string wavPath)
-    {
-        StatusText = UiLanguage.Get("Transcribing");
-        var mdPath = await _transcriber.TranscribeToMarkdownAsync(wavPath);
-
-        if (mdPath is null)
-        {
-            StatusText = $"{UiLanguage.Get("TranscriptionFailed")}\n{_transcriber.LastError}";
-            return;
-        }
-
-        StatusText = UiLanguage.Get("Formatting");
-        var rawText = await File.ReadAllTextAsync(mdPath);
-        var formatted = await _ollama.FormatAsMarkdownAsync(rawText);
-
-        if (formatted is not null)
-            await File.WriteAllTextAsync(mdPath, formatted);
-
-        var resultMessage = formatted is null
-            ? $"{UiLanguage.Get("FormatFailed")}\n{_ollama.LastError}"
-            : $"{UiLanguage.Get("Saved")}{Path.GetFileName(mdPath)}";
-
-        StatusText = UiLanguage.Get("Indexing");
-        var entry = TimelineStore.Shared.Entry(Path.GetFileNameWithoutExtension(wavPath));
-        var indexed = entry is not null && await _index.IndexEntryAsync(entry);
-
-        StatusText = indexed
-            ? resultMessage
-            : $"{resultMessage}\n({UiLanguage.Get("NotIndexed")}{_index.LastError ?? UiLanguage.Get("NotFound")})";
-    }
 }

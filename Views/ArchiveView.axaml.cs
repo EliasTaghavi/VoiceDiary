@@ -119,7 +119,7 @@ public partial class ArchiveView : UserControl
         if (button.DataContext is not MemoryCard card) return;
         try
         {
-            _length = Math.Max(.01,(new FileInfo(card.Entry.WavPath).Length - 78)/32000d);
+            _length = Math.Max(.01,TimelineStore.AudioDuration(card.Entry.WavPath).TotalSeconds);
             if (slider.Value >= 100) slider.Value = 0;
             _offset = _length * slider.Value / 100;
             var exe = new[]{"/opt/homebrew/bin/ffplay","/usr/local/bin/ffplay"}.FirstOrDefault(File.Exists) ?? "ffplay";

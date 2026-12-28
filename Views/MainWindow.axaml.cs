@@ -27,6 +27,25 @@ public partial class MainWindow : Window
         Closed += (_,_) => UiLanguage.Changed -= ApplyLanguage;
         Opened += ShowIntro;
         Opened += StartDashboard;
+        Closing += async (_, e) =>
+        {
+            if (DataContext is not MainWindowViewModel vm) return;
+            if (vm.Saving) { e.Cancel = true; return; }
+            if (vm.SettingsViewModel.BackupBusy)
+            {
+                e.Cancel = true;
+                await vm.SettingsViewModel.StopBackupsAsync();
+                Dispatcher.UIThread.Post(() => Close());
+                return;
+            }
+            if (!vm.IsRecording && !vm.IsManualSession)
+            {
+                _ = vm.SettingsViewModel.StopBackupsAsync();
+                return;
+            }
+            e.Cancel = true;
+            if (await vm.CompleteRecordingAsync(closing: true)) Dispatcher.UIThread.Post(() => Close());
+        };
     }
 
     private void ApplyLanguage()
@@ -38,6 +57,7 @@ public partial class MainWindow : Window
         if (DataContext is not MainWindowViewModel vm) return;
         vm.Localize();
         vm.ArchiveViewModel.Localize();
+        vm.ArchiveViewModel.RefreshIfOpened();
         vm.SearchViewModel.StatusText = UiLanguage.Translate(vm.SearchViewModel.StatusText);
         vm.SetupViewModel.Localize();
         RefreshHome();
@@ -54,10 +74,10 @@ public partial class MainWindow : Window
             var ms = elapsed.Elapsed.TotalMilliseconds;
             Brand.Opacity = Math.Clamp(ms / 300, 0, 1);
             Slogan.Opacity = Math.Clamp((ms - 300) / 300, 0, 1);
-            if (ms < 2000) return;
+            if (ms < 850) return;
             RootTabs.IsEnabled = true;
-            Splash.Opacity = Math.Clamp((2350 - ms) / 350, 0, 1);
-            if (ms < 2350) return;
+            Splash.Opacity = Math.Clamp((1100 - ms) / 250, 0, 1);
+            if (ms < 1100) return;
             timer.Stop();
             Splash.IsVisible = false;
         };

@@ -19,39 +19,39 @@
                 </StackPanel>
                 <StackPanel Grid.Row="1" Spacing="8">
                     <Button Name="HomeButton" Tag="0" Click="Navigate">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="{DynamicResource UI.Home}" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Spacing="12" FlowDirection="{DynamicResource UI.Direction}">
                             <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M3 10 L12 2 21 10 V21 H15 V14 H9 V21 H3 Z"/>
+                            <TextBlock Text="{DynamicResource UI.Home}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Name="ArchiveButton" Tag="1" Click="Navigate">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="{DynamicResource UI.Timeline}" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Spacing="12" FlowDirection="{DynamicResource UI.Direction}">
                             <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M2 4 V10 H8 M3 9 A9 9 0 1 1 3 16 M12 7 V12 L16 14"/>
+                            <TextBlock Text="{DynamicResource UI.Timeline}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Tag="2" Click="Navigate">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="{DynamicResource UI.AISearch}" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Spacing="12" FlowDirection="{DynamicResource UI.Direction}">
                             <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M17 10 A7 7 0 1 1 3 10 A7 7 0 1 1 17 10 M15 15 L22 22"/>
+                            <TextBlock Text="{DynamicResource UI.AISearch}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
                 <StackPanel Grid.Row="3" Spacing="8">
                     <Button Tag="3" Click="Navigate">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="{DynamicResource UI.Models}" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Spacing="12" FlowDirection="{DynamicResource UI.Direction}">
                             <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M5 5 H19 V19 H5 Z M9 9 H15 V15 H9 Z M8 1 V5 M8 19 V23 M1 8 H5 M19 8 H23 M12 1 V5 M12 19 V23 M1 12 H5 M19 12 H23 M16 1 V5 M16 19 V23 M1 16 H5 M19 16 H23"/>
+                            <TextBlock Text="{DynamicResource UI.Models}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Tag="4" Click="Navigate">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="{DynamicResource UI.Settings}" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Spacing="12" FlowDirection="{DynamicResource UI.Direction}">
                             <Path Width="24" Height="24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7"  Data="M10 2 H14 L15 5 18 6 21 6 23 10 20 12 21 15 22 17 19 21 16 20 14 22 H10 L8 20 5 21 2 17 3 15 4 12 1 10 3 6 6 6 9 5 Z M16 12 A4 4 0 1 1 8 12 A4 4 0 1 1 16 12"/>
+                            <TextBlock Text="{DynamicResource UI.Settings}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <TextBlock Grid.Row="4" Text="{Binding SetupViewModel.Sidebar}" FontSize="12" HorizontalAlignment="Center" Margin="0,20,0,0"/>
+                <TextBlock Grid.Row="4" Text="{Binding SetupViewModel.Sidebar}" FlowDirection="{DynamicResource UI.Direction}" FontSize="12" HorizontalAlignment="Center" Margin="0,20,0,0"/>
             </Grid>
             <Border.Styles>
                 <Style Selector="Button">
@@ -68,8 +68,8 @@
         <Grid Name="Pages">
             <ScrollViewer>
                 <StackPanel Margin="24" Spacing="16">
-                    <Grid ColumnDefinitions="*,*">
-                        <StackPanel DataContext="{Binding SettingsViewModel.Weather}" x:DataType="vm:WeatherViewModel"
+                    <Grid ColumnDefinitions="*,*" FlowDirection="{DynamicResource UI.Direction}">
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" DataContext="{Binding SettingsViewModel.Weather}" x:DataType="vm:WeatherViewModel"
                                     Orientation="Horizontal" Spacing="8" IsVisible="{Binding Enabled}" VerticalAlignment="Center">
                             <views:WeatherIcon Name="Sky" Width="62" Height="60"/>
                             <StackPanel VerticalAlignment="Center" ToolTip.Tip="{Binding LastUpdate}">
@@ -81,8 +81,8 @@
                                 <PathIcon Width="13" Height="13" Data="M20 3V10H13L16 7A7 7 0 1 0 19 14H22A10 10 0 1 1 18 5Z"/>
                             </Button>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" HorizontalAlignment="{DynamicResource UI.Align}">
-                            <TextBlock Name="Greeting" Text="{DynamicResource UI.Hello}" FontSize="30" FontWeight="Bold" HorizontalAlignment="{DynamicResource UI.Align}"/>
+                        <StackPanel HorizontalAlignment="Left">
+                            <TextBlock Name="Greeting" Text="{DynamicResource UI.Hello}" FontSize="30" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Name="Today" Opacity="0.72"/>
                         </StackPanel>
                     </Grid>
@@ -97,7 +97,7 @@
                             <Grid Height="126">
                                 <UniformGrid Name="Wave" Rows="1" MaxWidth="620" Margin="10,0"/>
                                 <Border Background="#4582BAFF" CornerRadius="64" Width="126" Height="126" Padding="10">
-                                    <Border Name="Mic" Background="#0866E9" CornerRadius="55" Cursor="Hand"
+                                    <Border Name="Mic" AutomationProperties.Name="{DynamicResource UI.MicHelp}" ToolTip.Tip="{DynamicResource UI.MicHelp}" Background="#0866E9" CornerRadius="55" Cursor="Hand"
                                         IsEnabled="{Binding CanHoldRecord}" PointerPressed="OnRecordPressed"
                                         PointerReleased="OnRecordReleased" PointerCaptureLost="OnRecordCaptureLost">
                                         <Path HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="White" StrokeThickness="4"
@@ -105,17 +105,39 @@
                                     </Border>
                                 </Border>
                             </Grid>
-                            <TextBlock Text="{Binding StatusText}" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="65"/>
-                            <TextBlock Name="Clock" Text="00:00:00" FontSize="31" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
-                                <Button Content="{DynamicResource UI.Label69}" Command="{Binding FinishRecordingCommand}" IsEnabled="{Binding CanFinishRecord}" Padding="24,10"/>
-                                <Button Content="{Binding ToggleRecordingLabel}" Command="{Binding ToggleRecordingCommand}" IsEnabled="{Binding CanToggleRecord}" Background="#0967E7" Foreground="White" Padding="24,10"/>
+                            <TextBlock Text="{Binding StatusText}" FlowDirection="{DynamicResource UI.Direction}" MinHeight="24" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="65"/>
+                            <Button Command="{Binding RecoverCommand}" Content="{DynamicResource UI.RecoverAudio}"
+                                    IsVisible="{Binding HasPending}" IsEnabled="{Binding CanRecover}" HorizontalAlignment="Center" CornerRadius="8"/>
+                            <Expander Header="{DynamicResource UI.ErrorDetails}" MaxWidth="440" HorizontalAlignment="Center"
+                                      IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <ScrollViewer MaxHeight="120"><SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" FontSize="13"/></ScrollViewer>
+                            </Expander>
+                            <TextBlock Name="Clock" FlowDirection="LeftToRight" Text="00:00:00" FontSize="31" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" FlowDirection="{DynamicResource UI.Direction}" Spacing="12">
+                                <Button Content="{DynamicResource UI.Label69}" Command="{Binding FinishRecordingCommand}" IsEnabled="{Binding CanFinishRecord}" Padding="22,10" CornerRadius="9"/>
+                                <Button Content="{Binding ToggleRecordingLabel}" Command="{Binding ToggleRecordingCommand}" IsEnabled="{Binding CanToggleRecord}" Background="#0967E7" Foreground="White" Padding="22,10" CornerRadius="9"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
-                    <Grid>
-                        <Button Tag="1" Click="Navigate" Foreground="#176AE4" Content="{DynamicResource UI.Viewall}" Background="Transparent"/>
-                        <TextBlock HorizontalAlignment="Right" Text="{DynamicResource UI.Recentmemories}" FontWeight="Bold" FontSize="21"/>
+                    <Border Background="#15819AE3" CornerRadius="12" Padding="14,10"
+                            FlowDirection="{DynamicResource UI.Direction}"
+                            IsVisible="{Binding QueueStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{Binding QueueStatus}" TextWrapping="Wrap" FontSize="14"/>
+                            <ProgressBar Height="3" IsIndeterminate="{Binding QueueBusy}" IsVisible="{Binding QueueBusy}"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel IsVisible="{Binding CanRetryQueue}" Spacing="6" FlowDirection="{DynamicResource UI.Direction}">
+                        <Expander Header="{DynamicResource UI.QueueIssues}" HorizontalAlignment="Stretch">
+                            <ScrollViewer MaxHeight="130">
+                                <SelectableTextBlock Text="{Binding QueueErrors}" TextWrapping="Wrap" FontSize="13"/>
+                            </ScrollViewer>
+                        </Expander>
+                        <Button Command="{Binding RetryQueueCommand}" Content="{DynamicResource UI.QueueRetry}" CornerRadius="8"/>
+                    </StackPanel>
+                    <Grid Name="RecentHeading" ColumnDefinitions="*,Auto" FlowDirection="{DynamicResource UI.Direction}">
+                        <Button Grid.Column="1" Tag="1" Click="Navigate" Foreground="#176AE4" Content="{DynamicResource UI.Viewall}" Background="Transparent"/>
+                        <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{DynamicResource UI.Recentmemories}" FontWeight="Bold" FontSize="21"/>
                     </Grid>
                     <StackPanel Name="Recent" Spacing="6"/>
                 </StackPanel>

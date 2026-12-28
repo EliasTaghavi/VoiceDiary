@@ -5,20 +5,20 @@
   <StackPanel Margin="28,22" Spacing="16">
    <TextBlock Text="{DynamicResource UI.AISearch}" HorizontalAlignment="{DynamicResource UI.Align}" FontSize="30" FontWeight="Bold"/>
    <Border BorderBrush="#0969ED" BorderThickness="1.5" CornerRadius="13" Padding="8">
-    <Grid ColumnDefinitions="Auto,*,Auto">
-     <Button Command="{Binding SearchCommand}" Background="#0969ED" Foreground="White" CornerRadius="9" Padding="12,10" AutomationProperties.Name="{DynamicResource UI.Search}">
-      <Path Stroke="White" StrokeThickness="2" Data="M19 9 H1 M9 1 L1 9 L9 17"/>
+    <Grid ColumnDefinitions="Auto,*,Auto" FlowDirection="{DynamicResource UI.Direction}">
+     <Button Grid.Column="2" Command="{Binding SearchCommand}" Background="#0969ED" Foreground="White" CornerRadius="9" Padding="12,10" AutomationProperties.Name="{DynamicResource UI.Search}">
+      <Path Stroke="White" StrokeThickness="2" Data="M1 9 H19 M11 1 L19 9 L11 17"/>
      </Button>
      <TextBox Grid.Column="1" Name="QueryBox" Text="{Binding Query}" BorderThickness="0" Background="Transparent"
        FontSize="17" VerticalContentAlignment="Center" FlowDirection="{DynamicResource UI.Direction}" PlaceholderText="{DynamicResource UI.Label71}"/>
-     <Path Grid.Column="2" Margin="8,0" Stroke="{Binding $parent[UserControl].Foreground}" StrokeThickness="2" VerticalAlignment="Center"
+     <Path Grid.Column="0" Margin="8,0" Stroke="{Binding $parent[UserControl].Foreground}" StrokeThickness="2" VerticalAlignment="Center"
        Data="M17 9 A8 8 0 1 1 1 9 A8 8 0 1 1 17 9 M15 15 L22 22"/>
     </Grid>
    </Border>
    <ToggleSwitch HorizontalAlignment="{DynamicResource UI.Align}" FlowDirection="{DynamicResource UI.Direction}" IsChecked="{Binding IsAnswerEnabled, Mode=TwoWay}"
      OnContent="{DynamicResource UI.AIanswer}" OffContent="{DynamicResource UI.AIanswer}"/>
    <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding IsBusy}"/>
-   <TextBlock Text="{Binding StatusText}" TextAlignment="Right" TextWrapping="Wrap" Opacity="0.8"
+   <TextBlock Text="{Binding StatusText}" FlowDirection="{DynamicResource UI.Direction}" TextWrapping="Wrap" Opacity="0.8"
       IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
    <Border CornerRadius="16" BorderThickness="1" BorderBrush="#806383FC" Padding="20"
        IsVisible="{Binding AnswerText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">

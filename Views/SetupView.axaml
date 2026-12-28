@@ -15,14 +15,14 @@
  </UserControl.Styles>
  <ScrollViewer>
   <StackPanel Margin="24" Spacing="14">
-   <Grid ColumnDefinitions="Auto,*">
-    <Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !Busy}" BorderBrush="#0969ED" Background="Transparent" VerticalAlignment="Center">
+   <Grid ColumnDefinitions="*,Auto" FlowDirection="{DynamicResource UI.Direction}">
+    <Button Grid.Column="1" Command="{Binding RefreshCommand}" IsEnabled="{Binding !Busy}" BorderBrush="#0969ED" Background="Transparent" VerticalAlignment="Center">
      <StackPanel Orientation="Horizontal" Spacing="9">
       <TextBlock Text="{DynamicResource UI.Refreshstatus}"/>
       <PathIcon Width="18" Height="18" Foreground="#0969ED" Data="M20 3V10H13L16 7A7 7 0 1 0 19 14H22A10 10 0 1 1 18 5Z"/>
      </StackPanel>
     </Button>
-    <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="{DynamicResource UI.Align}" Margin="12,0,0,0">
+    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,0,12,0">
      <TextBlock Text="{DynamicResource UI.AImodels}" FontWeight="Bold" FontSize="27"/>
     </Viewbox>
    </Grid>
@@ -35,7 +35,7 @@
     <Grid ColumnDefinitions="*,1,*,1,*">
      <StackPanel Classes="spec">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-       <TextBlock Classes="label" Text="{DynamicResource UI.Ollamaservice}"/>
+       <TextBlock Classes="label" Text="{DynamicResource UI.Ollamaservice}" FlowDirection="{DynamicResource UI.Direction}"/>
        <Path Stroke="#116BE9" StrokeThickness="1.7" Data="M1 2 H21 V9 H1 Z M1 13 H21 V20 H1 Z M4 5 H8 M4 16 H8"/>
       </StackPanel>
       <TextBlock Text="{Binding Service}"/>
@@ -67,7 +67,7 @@
     <ItemsControl.ItemTemplate>
      <DataTemplate x:DataType="vm:ModelRow">
       <Border Classes="card" Margin="0,0,0,12" MinHeight="91">
-       <Grid ColumnDefinitions="Auto,Auto,*,1,1.02*,Auto">
+       <Grid ColumnDefinitions="Auto,Auto,1.15*,1,*,Auto">
         <StackPanel VerticalAlignment="Center" Spacing="4">
          <Button IsVisible="{Binding Ready}" Command="{Binding Owner.TestCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{DynamicResource UI.TestModel}">
           <StackPanel Orientation="Horizontal" Spacing="8">
@@ -83,19 +83,19 @@
          <TextBlock IsVisible="{Binding !Ready}" Text="—" HorizontalAlignment="Center"/>
         </Grid>
         <StackPanel Grid.Column="2" Margin="4,0,12,0" VerticalAlignment="Center" Spacing="4">
-         <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected, Mode=TwoWay}" HorizontalAlignment="Stretch" CornerRadius="7">
+         <ComboBox ToolTip.Tip="{Binding Selected.Name}" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected, Mode=TwoWay}" HorizontalAlignment="Stretch" CornerRadius="7">
           <ComboBox.ItemTemplate>
            <DataTemplate x:DataType="vm:ModelChoice">
             <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Size}" TextTrimming="CharacterEllipsis"/>
            </DataTemplate>
           </ComboBox.ItemTemplate>
          </ComboBox>
-         <TextBlock Text="{Binding Caption}" HorizontalAlignment="{DynamicResource UI.Align}" FontSize="12" TextWrapping="Wrap" Foreground="#4085DF"/>
+         <TextBlock Text="{Binding Caption}" FlowDirection="{DynamicResource UI.Direction}" FontSize="12" TextWrapping="Wrap" Foreground="#4085DF"/>
         </StackPanel>
         <Border Grid.Column="3" Background="#42839AC0"/>
         <StackPanel Grid.Column="4" VerticalAlignment="Center" Margin="8,0,12,0" Spacing="4">
-         <TextBlock Text="{Binding Title}" TextAlignment="Right" Classes="label" TextWrapping="Wrap"/>
-         <TextBlock Text="{Binding Engine}" TextAlignment="Right" Opacity=".74"/>
+         <TextBlock Text="{Binding Title}" FlowDirection="{DynamicResource UI.Direction}" Classes="label" TextWrapping="Wrap"/>
+         <TextBlock Text="{Binding Engine}" FlowDirection="{DynamicResource UI.Direction}" Opacity=".74"/>
         </StackPanel>
         <Border Grid.Column="5" Width="54" Height="54" Background="{Binding Tint}" CornerRadius="13">
          <Path Data="{Binding Icon}" Stroke="{Binding Color}" StrokeThickness="2" StrokeLineCap="Round" Width="29" Height="29"
@@ -106,9 +106,9 @@
      </DataTemplate>
     </ItemsControl.ItemTemplate>
    </ItemsControl>
-   <Grid>
-    <ToggleButton Name="AddPanel" Content="{DynamicResource UI.Label70}" CornerRadius="8"/>
-    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+   <Grid ColumnDefinitions="*,Auto" FlowDirection="{DynamicResource UI.Direction}">
+    <ToggleButton Grid.Column="1" Name="AddPanel" Content="{DynamicResource UI.Label70}" CornerRadius="8"/>
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
      <TextBlock Text="{DynamicResource UI.Downloads}" FontWeight="Bold" FontSize="22"/>
      <Path VerticalAlignment="Center" Stroke="{Binding $parent[UserControl].Foreground}" StrokeThickness="2" Data="M11 1 V16 M4 9 L11 16 L18 9 M1 16 V22 H21 V16"/>
     </StackPanel>
@@ -131,7 +131,7 @@
       <ProgressBar Grid.Column="2" Height="9" CornerRadius="5" IsIndeterminate="{Binding Unknown}" Value="{Binding Percent}" VerticalAlignment="Center" FlowDirection="{DynamicResource UI.Direction}"/>
       <TextBlock Grid.Column="3" Text="{Binding Job}" MaxWidth="195" TextTrimming="CharacterEllipsis" Margin="12,0,0,0" VerticalAlignment="Center"/>
      </Grid>
-     <TextBlock Text="{Binding Message}" TextWrapping="Wrap" TextAlignment="Right" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+     <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FlowDirection="{DynamicResource UI.Direction}" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
      <TextBlock Text="{DynamicResource UI.Nodownloadsinprogress.}" HorizontalAlignment="{DynamicResource UI.Align}" Opacity=".7" IsVisible="{Binding Job, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
     </StackPanel>
    </Border>

@@ -129,22 +129,37 @@ public sealed partial class TimelineStore
                 using var stream = File.OpenRead(Entry(key).WavPath);
                 using var reader = new BinaryReader(stream);
                 stream.Position = 12;
+                int width = 2;
                 while (stream.Position + 8 <= stream.Length)
                 {
                     var id = reader.ReadUInt32();
                     var size = reader.ReadUInt32();
-                    if (id!=0x61746164) { stream.Position += size + (size & 1); continue; }
-                    var samples = Math.Min(size,stream.Length-stream.Position)/2;
+                    if (id != 0x61746164)
+                    {
+                        var next = stream.Position + size + (size & 1);
+                        if (id == 0x20746D66 && size >= 16)
+                        {
+                            stream.Position += 14;
+                            width = reader.ReadUInt16() == 24 ? 3 : 2;
+                        }
+                        stream.Position = next;
+                        continue;
+                    }
+                    var samples = Math.Min(size,stream.Length-stream.Position)/width;
                     var peaks = new byte[128];
-                    // VoiceDiary records mono 16-bit PCM. Sample bounded windows for long recordings.
+                    // VoiceDiary records mono 16/24-bit PCM. Sample bounded windows for long recordings.
                     var origin = stream.Position;
                     for(int i=0;i<peaks.Length;i++)
                     {
                         var first = samples*i/peaks.Length;
                         var count = Math.Min(2048,samples*(i+1)/peaks.Length-first);
-                        stream.Position = origin + first*2;
+                        stream.Position = origin + first*width;
                         int peak = 0;
-                        for(int j=0;j<count;j++) peak=Math.Max(peak,Math.Abs((int)reader.ReadInt16()));
+                        for (int j = 0; j < count; j++)
+                        {
+                            if (width == 3) reader.ReadByte(); // Meter the most significant 16 bits.
+                            peak = Math.Max(peak, Math.Abs((int)reader.ReadInt16()));
+                        }
                         peaks[i]=(byte)(255*Math.Sqrt(peak/32768d));
                     }
                     cmd.CommandText = "INSERT OR REPLACE INTO waves VALUES($id,$data)";

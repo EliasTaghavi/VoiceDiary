@@ -25,6 +25,15 @@ public partial class MainWindow
     private void StartDashboard(object? sender, EventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;
+        _ = vm.ScanPendingAsync();
+        _ = vm.RestoreQueueAsync();
+        vm.SettingsViewModel.MemoriesRestored += () =>
+        {
+            vm.ArchiveViewModel.RefreshIfOpened();
+            RefreshHome();
+            _ = vm.RestoreQueueAsync();
+        };
+        vm.SettingsViewModel.StartBackups();
         var weather = vm.SettingsViewModel.Weather;
         weather.Start();
         vm.MetadataChanged += () => { if (Pages.Children[0].IsVisible) RefreshHome(); };
@@ -36,9 +45,12 @@ public partial class MainWindow
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(70) };
         timer.Tick += (_, _) =>
         {
+            if (vm.CaptureEnded) { _ = vm.CompleteRecordingAsync(); return; }
+            if (!Pages.Children[0].IsVisible) return;
             if (vm.IsRecording)
             {
-                Clock.Text = _duration.Elapsed.ToString(@"hh\:mm\:ss");
+                var elapsed = _duration.Elapsed.ToString(@"hh\:mm\:ss");
+                if (Clock.Text != elapsed) Clock.Text = elapsed;
                 Array.Copy(_samples, 1, _samples, 0, _samples.Length - 1);
                 _samples[^1] = vm.Level;
                 for (int i = 0; i < _samples.Length; i++)
@@ -48,7 +60,7 @@ public partial class MainWindow
                 Sky.Animate(data.Icon);
         };
         timer.Start();
-        Closed += (_, _) => { timer.Stop(); weather.Stop(); StopPlayer(); };
+        Closed += (_, _) => { timer.Stop(); vm.StopQueue(); weather.Stop(); StopPlayer(); };
         vm.PropertyChanged += (_, change) =>
         {
             if (change.PropertyName == nameof(vm.IsRecording))
@@ -99,34 +111,36 @@ public partial class MainWindow
         }
     }
 
+    private int _homeVersion;
     private async void RefreshHome()
     {
         var name = AppSettings.DisplayName;
         Greeting.Text = AppSettings.UseEnglish ? (string.IsNullOrWhiteSpace(name) ? "Hello" : $"Hello, {name}") : (string.IsNullOrWhiteSpace(name) ? "سلام" : $"سلام، {name}");
         Today.Text = PersianDate.Date(DateTime.Now);
-        Recent.Children.Clear();
-        Recent.IsVisible = !AppSettings.Options.HideRecent;
+        var version = ++_homeVersion;
+        RecentHeading.IsVisible = Recent.IsVisible = !AppSettings.Options.HideRecent;
         if (!Recent.IsVisible) return;
         try
         {
             var cards = await TimelineStore.Shared.PageAsync(3);
+            if (version != _homeVersion) return;
             Recent.Children.Clear();
             foreach (var card in cards)
             {
                 var entry = card.Entry;
-                var title = card.Title + "\n" + card.Date;
+                var title = card.DisplayTitle + "\n" + card.Date;
                 var play = new Button { Content = "▶", Margin = new Thickness(12, 0) };
                 play.Click += (_, _) => Play(play, entry.WavPath);
                 var row = new DockPanel { Margin = new Thickness(0, 5) };
-                DockPanel.SetDock(play, Dock.Right);
+                DockPanel.SetDock(play, AppSettings.UseEnglish ? Dock.Left : Dock.Right);
                 row.Children.Add(play);
-                row.Children.Add(new TextBlock { Text = title, TextAlignment = TextAlignment.Right,
+                row.Children.Add(new TextBlock { Text = title, FlowDirection = AppSettings.UseEnglish ? FlowDirection.LeftToRight : FlowDirection.RightToLeft,
                     TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
                 Recent.Children.Add(row);
             }
-            if (Recent.Children.Count == 0) Recent.Children.Add(new TextBlock { Text = UiLanguage.Get("Empty"), TextAlignment = TextAlignment.Right });
+            if (Recent.Children.Count == 0) Recent.Children.Add(new TextBlock { Text = UiLanguage.Get("Empty"), FlowDirection = AppSettings.UseEnglish ? FlowDirection.LeftToRight : FlowDirection.RightToLeft });
         }
-        catch (Exception ex) { Recent.Children.Add(new TextBlock { Text = ex.Message }); }
+        catch (Exception ex) { if (version != _homeVersion) return; Recent.Children.Clear(); Recent.Children.Add(new TextBlock { Text = ex.Message }); }
     }
 
     private async void Play(Button button, string path)

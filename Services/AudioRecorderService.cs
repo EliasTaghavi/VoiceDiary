@@ -1,10 +1,9 @@
 using System;
 using System.ComponentModel;
-using System.Collections.Generic;
+using System.Threading;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
 namespace VoiceDiary.Services;
@@ -19,12 +18,15 @@ public class AudioRecorderService
         "ffmpeg",                     // fallback: امید به PATH
     };
 
+    internal static string FfmpegPath => CommonFfmpegPaths.First(p => p == "ffmpeg" || File.Exists(p));
+    internal const string VoiceFilters = "highpass=f=65,afftdn=nr=6:nf=-50:tn=1,dynaudnorm=f=80:g=5:p=0.90:m=3:r=0.16:t=0.008,";
     public volatile float Level;
     private Process? _ffmpeg;
     private string? _currentPath;
-    private string? _sessionPath;
-    private readonly List<string> _segments = new();
+    private Task _writePart = Task.CompletedTask;
+    private RecordingSession? _session;
     private readonly System.Text.StringBuilder _log = new();
+    public bool CaptureEnded => _ffmpeg is { HasExited: true } || _writePart.IsFaulted;
 
     private readonly string? _directory;
     public string RecordingsDirectory => _directory ?? AppSettings.Folder;
@@ -42,41 +44,26 @@ public class AudioRecorderService
         if (_ffmpeg is not null) return false;
         _log.Clear();
 
-        if (_sessionPath is null)
-        {
-            try { Directory.CreateDirectory(RecordingsDirectory); }
-            catch (Exception ex) { errorMessage = ex.Message; return false; }
-            var timestamp = DateTime.Now;
-            do
-            {
-                _sessionPath = Path.Combine(RecordingsDirectory, $"{timestamp:yyyyMMdd_HHmmss}.wav");
-                timestamp = timestamp.AddSeconds(1);
-            } while (File.Exists(_sessionPath) || (_directory == null && AppSettings.AllFolders.Any(dir => File.Exists(Path.Combine(dir,Path.GetFileName(_sessionPath))))));
-        }
-        _currentPath = Path.Combine(Path.GetTempPath(), $"voicediary-{Guid.NewGuid():N}.wav");
-
-        var ffmpegPath = ResolveFfmpegPath();
-        if (ffmpegPath is null)
-        {
-            errorMessage = UiLanguage.Get("NoFfmpeg");
-            LastError = errorMessage;
-            return false;
-        }
-
         try
         {
-            _ffmpeg = new Process
+            _session ??= RecordingSession.Create(RecordingsDirectory,
+                _directory == null ? AppSettings.AllFolders : new[] { _directory });
+            _currentPath = _session.NextPart();
+            var info = new ProcessStartInfo(FfmpegPath)
             {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = ffmpegPath,
-                    Arguments = BuildFfmpegArgs(_currentPath).Replace("-ar 16000", "-af astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.Peak_level -ar 16000"),
-                    RedirectStandardInput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                }
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
             };
+            var (format, device) = OperatingSystem.IsMacOS() ? ("avfoundation", $":{AudioInputs.SelectedIndex}")
+                : OperatingSystem.IsLinux() ? ("alsa", "default") : ("dshow", "audio=Microphone");
+            foreach (var arg in new[] { "-nostats", "-hide_banner", "-n", "-f", format, "-i", device,
+                "-af", (_session.Enhance ? VoiceFilters : "") + "astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.Peak_level",
+                "-ar", _session.SampleRate.ToString(System.Globalization.CultureInfo.InvariantCulture), "-ac", "1", "-f", _session.BytesPerSample == 3 ? "s24le" : "s16le", "-flush_packets", "1", "pipe:1" })
+                info.ArgumentList.Add(arg);
+            _ffmpeg = new Process { StartInfo = info };
 
             _ffmpeg.ErrorDataReceived += (_, e) =>
             {
@@ -91,116 +78,95 @@ public class AudioRecorderService
 
             _ffmpeg.Start();
             _ffmpeg.BeginErrorReadLine();
+            _writePart = WritePartAsync(_ffmpeg, _currentPath);
             return true;
         }
-        catch (Win32Exception ex)
+        catch (Exception ex) when (ex is Win32Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            errorMessage = $"{UiLanguage.Get("FfmpegError")}{ex.Message}";
-            LastError = errorMessage;
+            if (_ffmpeg != null)
+            {
+                try { if (!_ffmpeg.HasExited) _ffmpeg.Kill(); }
+                catch (InvalidOperationException) { }
+                catch (Win32Exception) { }
+                _ffmpeg.Dispose();
+                _ffmpeg = null;
+            }
+            ReleaseSession();
+            LastError = errorMessage = UiLanguage.Get("RecordError") + ex.Message;
             return false;
         }
     }
 
-    private async Task<string?> StopSegmentAsync()
+    // A closed pipe also stops FFmpeg from continuing to record after an app crash.
+    private static async Task WritePartAsync(Process process, string path)
     {
-        if (_ffmpeg is null) return null;
+        using var audio = process.StandardOutput.BaseStream;
+        await using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write,
+            FileShare.None, 1, useAsync: true);
+        await audio.CopyToAsync(file).ConfigureAwait(false);
+        file.Flush(flushToDisk: true);
+    }
 
-        try
-        {
-            await _ffmpeg.StandardInput.WriteAsync("q");
-            _ffmpeg.StandardInput.Flush();
-        }
-        catch { /* اگر پردازش زودتر بسته شده باشد */ }
-
-        await _ffmpeg.WaitForExitAsync();
-
-        var path = _currentPath;
-        var exitCode = _ffmpeg.ExitCode;
-        _ffmpeg.Dispose();
-        _ffmpeg = null;
-
-        if (path is not null && (!File.Exists(path) || new FileInfo(path).Length < 100))
-        {
-            // فایل خالی/ساخته‌نشده یعنی ضبط واقعی انجام نشده — لاگ ffmpeg رو نگه می‌داریم
-            LastError = _log.Length > 0 ? _log.ToString() : $"exit code: {exitCode}";
-            return null;
-        }
-
-        return path;
+    private void ReleaseSession()
+    {
+        _session?.DiscardIfEmpty();
+        _session?.Dispose();
+        _session = null;
     }
 
     public async Task<bool> PauseRecordingAsync()
     {
-        var path = await StopSegmentAsync();
-        if (path is null) return false;
-        _segments.Add(path);
-        return true;
+        if (_ffmpeg is not { } process) return false;
+        try
+        {
+            var ended = process.HasExited;
+            if (!ended)
+            {
+                try { await process.StandardInput.WriteLineAsync("q"); }
+                catch (IOException) { }
+                catch (InvalidOperationException) { }
+            }
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            try { await process.WaitForExitAsync(timeout.Token); }
+            catch (OperationCanceledException)
+            {
+                if (!process.HasExited) process.Kill();
+                await process.WaitForExitAsync();
+                ended = true;
+            }
+            await _writePart;
+            if (!ended && process.ExitCode == 0 && File.Exists(_currentPath) && new FileInfo(_currentPath!).Length >= _session!.BytesPerSample)
+                return true;
+            LastError = _log.Length == 0 ? UiLanguage.Get("NoSamples") : _log.ToString();
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or Win32Exception or UnauthorizedAccessException)
+        {
+            LastError = ex.Message;
+        }
+        finally
+        {
+            process.Dispose();
+            _ffmpeg = null;
+            Level = 0;
+        }
+        ReleaseSession();
+        return false;
     }
 
     public async Task<string?> StopRecordingAsync()
     {
-        try
+        if (_ffmpeg != null && !await PauseRecordingAsync()) return null;
+        if (_session is not { } session) return null;
+        try { return await Task.Run(session.Publish); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            if (_ffmpeg is not null && !await PauseRecordingAsync()) return null;
-            if (_segments.Count == 0 || _sessionPath is null) return null;
-
-            if (_segments.Count == 1)
-            {
-                File.Copy(_segments[0], _sessionPath, overwrite: false);
-            }
-            else
-            {
-                // All segments have the same PCM format. The concat filter excludes paused time.
-                var psi = new ProcessStartInfo(ResolveFfmpegPath()!)
-                {
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                };
-                foreach (var segment in _segments)
-                {
-                    psi.ArgumentList.Add("-i");
-                    psi.ArgumentList.Add(segment);
-                }
-                psi.ArgumentList.Add("-filter_complex");
-                psi.ArgumentList.Add(string.Concat(Enumerable.Range(0, _segments.Count).Select(i => $"[{i}:a]"))
-                    + $"concat=n={_segments.Count}:v=0:a=1[out]");
-                foreach (var arg in new[] { "-map", "[out]", "-ar", "16000", "-ac", "1", _sessionPath })
-                    psi.ArgumentList.Add(arg);
-                using var process = Process.Start(psi)!;
-                var errors = process.StandardError.ReadToEndAsync();
-                await process.WaitForExitAsync();
-                var log = await errors;
-                if (process.ExitCode != 0)
-                {
-                    LastError = log;
-                    return null;
-                }
-            }
-            return _sessionPath;
+            LastError = ex.Message;
+            return null;
         }
         finally
         {
-            foreach (var segment in _segments)
-            {
-                try { File.Delete(segment); } catch (IOException) { }
-            }
-            _segments.Clear();
-            _sessionPath = null;
+            session.Dispose();
+            _session = null;
         }
-    }
-
-    private static string? ResolveFfmpegPath() =>
-        CommonFfmpegPaths.FirstOrDefault(p => p == "ffmpeg" || File.Exists(p));
-
-    private static string BuildFfmpegArgs(string outputPath)
-    {
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-            return $"-y -f avfoundation -i \":{AudioInputs.SelectedIndex}\" -ar 16000 -ac 1 \"{outputPath}\"";
-
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            return $"-y -f alsa -i default -ar 16000 -ac 1 \"{outputPath}\"";
-
-        return $"-y -f dshow -i audio=\"Microphone\" -ar 16000 -ac 1 \"{outputPath}\"";
     }
 }
